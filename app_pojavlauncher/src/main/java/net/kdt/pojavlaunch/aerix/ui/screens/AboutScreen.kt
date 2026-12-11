@@ -117,7 +117,7 @@ fun AboutScreen(activity: FragmentActivity) {
                     verticalArrangement = Arrangement.spacedBy(AerixSpacing.sm)
                 ) {
                     AerixGhostButton(stringResource(R.string.aerix_about_website), R.drawable.aerix_ic_public, { PojavNavigator.openWebsite(activity) })
-                    AerixGhostButton("Discord", R.drawable.aerix_ic_link, { PojavNavigator.openDiscord(activity) })
+                    AerixGhostButton("Discord", R.drawable.aerix_ic_link, { PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes") })
                     AerixGhostButton(stringResource(R.string.aerix_about_source), R.drawable.aerix_ic_terminal_outlined, { PojavNavigator.openUrl(activity, TARGET_SOURCE_URL) })
                     AerixGhostButton(stringResource(R.string.aerix_about_ui_source), R.drawable.aerix_ic_style_outlined, { PojavNavigator.openUrl(activity, UI_SOURCE_URL) })
                     AerixGhostButton("GPL-3.0", R.drawable.aerix_ic_copyright_outlined, { PojavNavigator.openUrl(activity, LICENSE_URL) })
