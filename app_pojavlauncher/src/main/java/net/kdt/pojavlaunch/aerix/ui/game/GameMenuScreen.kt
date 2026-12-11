@@ -430,6 +430,14 @@ private fun GameMenuMainPage(
                         onClick = { onCloseRequest(); callbacks.onScreenRecorder() }
                     )
                     CompactMenuButton(
+                        label = "My Music",
+                        iconRes = R.drawable.aerix_ic_music_note,
+                        color = palette.tiles[2],
+                        compact = compact,
+                        height = rowHeight,
+                        onClick = onOpenMusic
+                    )
+                    CompactMenuButton(
                         label = stringResource(R.string.aerix_ingame_menu_force_close),
                         iconRes = R.drawable.aerix_ic_close,
                         color = palette.tiles[5],
@@ -985,7 +993,7 @@ private fun AuthIcon(authType: AuthType?, accent: Color) {
 private fun authLabel(authType: AuthType?): String = when (authType) {
     AuthType.MICROSOFT -> stringResource(R.string.aerix_accounts_type_microsoft)
     AuthType.ELY_BY -> stringResource(R.string.aerix_accounts_type_elyby)
-    AuthType.AERIX -> "Aerix Auth"
+    AuthType.AERIX -> "FahimNodes Account"
     AuthType.LOCAL -> stringResource(R.string.aerix_accounts_type_local)
     null -> stringResource(R.string.aerix_ingame_menu_no_account)
 }

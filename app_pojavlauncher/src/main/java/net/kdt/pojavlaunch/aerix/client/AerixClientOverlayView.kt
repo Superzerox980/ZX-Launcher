@@ -1204,6 +1204,12 @@ private fun ClientSquaresGridPage(
     onSyncOptionsTxt: () -> Unit
 ) {
     val modules = listOf(
+        ClientSquareModule("music", "My Music", FeatureIconKind.MUSIC,
+            { net.kdt.pojavlaunch.aerix.music.AerixMusicController.playbackState.isPlaying },
+            {
+                net.kdt.pojavlaunch.aerix.music.AerixMusicController.playbackState.currentTrack?.title
+                    ?.take(12) ?: "OPEN ›"
+            }, onOpenMusic),
         ClientSquareModule("screen_recorder", "Screen Recorder", FeatureIconKind.RECORD,
             { net.kdt.pojavlaunch.recording.RecordingState.isActive() },
             { if (net.kdt.pojavlaunch.recording.RecordingState.isActive()) "RECORDING" else "OPEN ›" }, onOpenRecorder),
