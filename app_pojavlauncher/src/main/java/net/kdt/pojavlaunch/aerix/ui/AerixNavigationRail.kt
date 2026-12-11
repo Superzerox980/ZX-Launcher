@@ -160,7 +160,7 @@ fun AerixNavigationRail(
                         .clip(RoundedCornerShape(AerixRadii.panelSmall))
                         .bringFocusedItemIntoView()
                         .clickable(role = Role.Button) { onNavigate(LauncherSection.HOME) }
-                        .semantics { contentDescription = "Aerix Home" }
+                        .semantics { contentDescription = "FN LAUNCHER Home" }
                         .padding(vertical = AerixSpacing.xs),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(AerixSpacing.xxs)
@@ -186,7 +186,7 @@ fun AerixNavigationRail(
                         )
                     }
                     if (expandedRail) {
-                        Text(text = "AERIX", fontSize = 8.sp, letterSpacing = 1.1.sp, fontWeight = FontWeight.ExtraBold, color = AerixSurface.textSecondary)
+                        Text(text = "FN", fontSize = 8.sp, letterSpacing = 1.1.sp, fontWeight = FontWeight.ExtraBold, color = AerixSurface.textSecondary)
                     }
                 }
 
