@@ -416,13 +416,8 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private static boolean shouldPlayIntroOnLaunch(Bundle savedInstanceState, Intent intent) {
-        if (savedInstanceState != null || intent == null) return false;
-        if (!intent.getBooleanExtra(EXTRA_PLAY_INTRO, false)) return false;
-        if (intent.getData() != null) return false;
-        return !intent.getBooleanExtra(Tools.EXTRA_RELAUNCH_GAME, false)
-                && intent.getStringExtra(Tools.EXTRA_SWITCH_ACCOUNT) == null
-                && intent.getStringExtra(Tools.EXTRA_SWITCH_INSTANCE) == null
-                && intent.getStringExtra(Tools.EXTRA_LAUNCH_SERVER) == null;
+        // FN LAUNCHER starts directly at the launcher screen without the extra video intro.
+        return false;
     }
 
     @Override
