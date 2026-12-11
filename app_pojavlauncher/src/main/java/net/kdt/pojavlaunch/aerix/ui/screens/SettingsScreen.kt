@@ -1657,7 +1657,7 @@ private fun AboutInfoTabContent(activity: FragmentActivity) {
                                 PojavNavigator.openUrl(activity, "https://github.com/rtxfahim/FN-Launcher")
                             }
                             AboutPillButton("Discord", accent) {
-                                PojavNavigator.openDiscord(activity)
+                                PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes")
                             }
                         }
                     )
