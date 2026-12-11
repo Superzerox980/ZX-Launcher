@@ -1966,7 +1966,7 @@ private fun ClientKeyProfilesPage(gameDir: File?) {
 @Composable
 private fun ClientAimPage() {
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Touch multiplier applies only while looking in Aerix Client; your launcher setting is unchanged.",
+        Text("Touch multiplier applies only while looking in FahimNodes Client; your launcher setting is unchanged.",
             color = LiquidCrystalPalette.TextSecondary, fontSize = 11.sp)
         ClientInformationToggle("Enable touch aim multiplier", AerixClientStore.touchAimEnabled) { AerixClientStore.touchAimEnabled = it }
         Text("Touch aim  ${"%.2f".format(AerixClientStore.touchAimMultiplier)}×", color = Color.White, fontSize = 11.sp)
