@@ -180,7 +180,7 @@ fun AerixNavigationRail(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_aerix_mark),
-                            contentDescription = "Aerix",
+                            contentDescription = "FahimNodes",
                             tint = Color.Unspecified,
                             modifier = Modifier.size(if (compactRail) 20.dp else 24.dp)
                         )
@@ -194,12 +194,12 @@ fun AerixNavigationRail(
 
                 RailIconItem(R.drawable.aerix_ic_home_filled, stringResource(R.string.aerix_nav_home),
                     selectedSection == LauncherSection.HOME, activeAccent, expandedRail, compactRail) { onNavigate(LauncherSection.HOME) }
-                RailIconItem(R.drawable.aerix_ic_client_crystal, "Aerix Client",
+                RailIconItem(R.drawable.aerix_ic_client_crystal, "FahimNodes Client",
                     selectedSection == LauncherSection.AERIX_CLIENT, activeAccent, expandedRail, compactRail) { onNavigate(LauncherSection.AERIX_CLIENT) }
                 RailIconItem(R.drawable.aerix_ic_add, stringResource(R.string.create_instance),
                     selectedSection == LauncherSection.CREATE_INSTANCE, activeAccent, expandedRail, compactRail,
                     onClick = onCreateInstance, guideKey = AerixGuideState.CREATE)
-                RailIconItem(R.drawable.aerix_ic_music_note, "Music's",
+                RailIconItem(R.drawable.aerix_ic_music_note, "Spotify",
                     selectedSection == LauncherSection.MUSICS, activeAccent, expandedRail, compactRail,
                     onClick = { onNavigate(LauncherSection.MUSICS) })
                 RailIconItem(R.drawable.aerix_ic_sports_esports_outlined, "Servers",
@@ -285,12 +285,6 @@ fun AerixHomeUtilityRail(
                 settingsSelected(selectedSection), activeAccent, expandedRail, compactRail,
                 guideKey = AerixGuideState.SETTINGS
             ) { onNavigate(LauncherSection.SETTINGS) }
-            RailIconItem(
-                R.drawable.aerix_ic_person_outlined,
-                "Profile",
-                selectedSection == LauncherSection.SOCIALS,
-                activeAccent, expandedRail, compactRail
-            ) { onOpenProfile() }
             AccountAvatarRailButton(
                 account = account,
                 selected = selectedSection == LauncherSection.ACCOUNTS ||
@@ -327,7 +321,7 @@ fun AerixHomeUtilityRail(
             ) { onInstances() }
             RailIconItem(
                 R.drawable.aerix_ic_music_note,
-                "Music's",
+                "Spotify",
                 selectedSection == LauncherSection.MUSICS, activeAccent, expandedRail, compactRail
             ) { onNavigate(LauncherSection.MUSICS) }
             RailIconItem(
