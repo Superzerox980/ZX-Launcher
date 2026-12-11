@@ -77,10 +77,10 @@ object AerixDiscordPresence {
     const val AERIX_WEBSITE_URL = "https://hub.fahimnodes.top"
     const val AERIX_DISCORD_URL = "https://dc.gg/Fahimnodes"
     const val AERIX_LOGO_URL =
-        "https://raw.githubusercontent.com/entitybrian69-bit/Aerix-launcher/4a3b1c37a8d4838eaa5cb8933610db7fb6efdec5/assets/aerix-logo.png"
+        "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/app_pojavlauncher/src/main/res/drawable-nodpi/aerix_logo.png"
 
     /** Verified Discord catalog IDs for Minecraft's native Game Profile sheet. */
-    const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/app_pojavlauncher/src/main/res/drawable-nodpi/client_owner_mx_inspire.jpg"
+    const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/app_pojavlauncher/src/main/res/drawable-nodpi/fastclient_instance.png"
     const val FAST_CLIENT_APPLICATION_ID = 1580986405880987853L
     const val MINECRAFT_PRIMARY_APP_ID = 1402418491272986635L
     const val MINECRAFT_LEGACY_APP_ID = 356875570916753438L
