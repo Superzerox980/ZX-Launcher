@@ -210,7 +210,7 @@ fun AerixNavigationRail(
                     discoverSelected(selectedSection), activeAccent, expandedRail, compactRail) { onNavigate(LauncherSection.DISCOVER) }
                 RailIconItem(R.drawable.aerix_ic_rocket_launch_filled, "FahimNodes",
                     selectedSection == LauncherSection.OTHER_RELEASES, activeAccent, expandedRail, compactRail) { onNavigate(LauncherSection.OTHER_RELEASES) }
-                RailIconItem(R.drawable.aerix_ic_archive_filled, "Our modpacks",
+                RailIconItem(R.drawable.aerix_ic_archive_filled, "Modpacks",
                     selectedSection == LauncherSection.MODPACKS, activeAccent, expandedRail, compactRail,
                     guideKey = AerixGuideState.MODPACKS) { onNavigate(LauncherSection.MODPACKS) }
 

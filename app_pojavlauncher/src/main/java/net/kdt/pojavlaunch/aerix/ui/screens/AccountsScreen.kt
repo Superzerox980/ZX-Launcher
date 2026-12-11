@@ -1890,7 +1890,7 @@ private fun AccountCard(
     val typeLabel = when (account.authType) {
         AuthType.MICROSOFT -> stringResource(R.string.aerix_accounts_type_microsoft)
         AuthType.ELY_BY -> stringResource(R.string.aerix_accounts_type_elyby)
-        AuthType.AERIX -> "Aerix Auth"
+        AuthType.AERIX -> "FahimNodes Account"
         AuthType.LOCAL -> stringResource(R.string.aerix_accounts_type_local)
     }
     Column(

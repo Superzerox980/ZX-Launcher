@@ -532,7 +532,7 @@ Your original layout is kept unchanged. Continue importing?</string>
     <string name="preference_keyboard_autopan_summary">Allows on-screen keyboard to move the game window instead of overlapping it if the last touch was below the visible zone. Has no effect on custom control layout buttons with the same function</string>
     <string name="preference_data_migration_title">Import data</string>
     <string name="preference_data_migration_summary">Begin importing data (instances, control maps) from the old app installation</string>
-    <string name="migration_progress_foreign">Choose an Aerix or PojavLauncher installation.</string>
+    <string name="migration_progress_foreign">Choose a previous compatible launcher installation.</string>
     <string name="migration_progress_failed">Import failed. The source installation was not changed; you can retry from settings.</string>
     <string name="migration_progress_finish">Data migration finished!</string>
     <string name="migration_progress_self">You cannot import data from the same app!</string>

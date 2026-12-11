@@ -46,8 +46,8 @@ import java.util.UUID
 /**
  * Publishes rich, clickable Discord Rich Presence cards from Aerix Launcher to the Discord app:
  *
- * 1. **Aerix Launcher Card Mode** (always used in launcher, and optionally in-game):
- *    - Published under `Aerix Launcher` (`1563812135744839771`) with crisp Aerix / modpack cover
+ * 1. **FN LAUNCHER Card Mode** (always used in launcher, and optionally in-game):
+ *    - Published under `FN LAUNCHER` (`1563812135744839771`) with crisp Aerix / modpack cover
  *      art (`assets.large_image`), clickable cover & badge URLs (`large_url`, `small_url`),
  *      clickable headline & status links (`details_url`, `state_url`) opening the official Aerix
  *      Launcher website and Discord community, action buttons (`About Aerix` + `Join Discord`),
@@ -57,7 +57,7 @@ import java.util.UUID
  *      (`1402418491272986635`, with automatic cascade fallback to `356875570916753438` and then
  *      Aerix's ID `1563812135744839771` if a mobile client rejects external catalog IDs) so
  *      tapping the card on Discord opens Minecraft's native full-screen Game Profile sheet while
- *      displaying `"via Aerix Launcher"` and the Aerix badge.
+ *      displaying `"via FN LAUNCHER"` and the Aerix badge.
  * 3. **Exit cleanup**:
  *    - Keeps launcher (and backgrounded game) Rich Presence alive for a 5-minute grace period
  *      when switching apps so Discord still shows `"In the launcher"` after stepping away for a
@@ -1640,8 +1640,8 @@ object AerixDiscordPresence {
         const val ACCOUNTS = "Managing accounts"
         const val FILES = "In the file browser"
         const val ABOUT = "Reading about the launcher"
-        const val SOCIALS = "Chatting in Socials"
-        const val AERIX_CLIENT = "Configuring Aerix Client 1.16.5"
+        const val SOCIALS = "Browsing community"
+        const val AERIX_CLIENT = "Configuring FahimNodes Client"
         const val GENERIC = "Browsing"
 
         fun stateFor(section: String?): String = when (section?.uppercase()) {
