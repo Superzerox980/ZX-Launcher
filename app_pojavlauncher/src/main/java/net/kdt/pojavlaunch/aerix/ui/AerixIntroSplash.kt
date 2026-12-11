@@ -57,8 +57,8 @@ class AerixIntroController(
     private var videoSurface: Surface? = null
     private var videoWidth = 1920
     private var videoHeight = 1080
-    private var activeResId: Int = if (shouldPreferCompatIntro(activity)) R.raw.aerix_intro_compat else R.raw.aerix_intro
-    private var fallbackAttempted = (activeResId == R.raw.aerix_intro_compat)
+    private var activeResId: Int = R.raw.fn_loading_intro
+    private var fallbackAttempted = true
     private var firstFrameRendered = false
     private var finishing = false
     private var cleanedUp = false
