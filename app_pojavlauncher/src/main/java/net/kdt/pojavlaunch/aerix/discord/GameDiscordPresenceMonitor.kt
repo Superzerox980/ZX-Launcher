@@ -177,7 +177,7 @@ internal object GameDiscordPresenceMonitor {
                 "https://raw.githubusercontent.com/entitybrian69-bit/Aerix-launcher/v3_openjdk/modpacks/icons/$aerixPackId.png"
             !instance?.fastClientVersion.isNullOrBlank() ->
                 AerixDiscordPresence.FAST_CLIENT_LOGO_URL
-            instance?.isAerixClient == true -> AerixDiscordPresence.AERIX_LOGO_URL
+            instance?.isAerixClient == true -> AerixDiscordPresence.FN_LOGO_URL
             else -> null
         }
 
