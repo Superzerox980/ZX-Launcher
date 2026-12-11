@@ -166,8 +166,8 @@ fun DiscordPresenceSettingsCard() {
                 onPreviewModeChange = { previewInGame = it },
                 gameProfileMode = gameProfileMode && appId.trim().length < 15,
                 clickableLinks = clickableLinks,
-                onOpenWebsite = { openUrl(AerixDiscordPresence.AERIX_WEBSITE_URL) },
-                onOpenDiscord = { openUrl(AerixDiscordPresence.AERIX_DISCORD_URL) }
+                onOpenWebsite = { openUrl(AerixDiscordPresence.FAHIMNODES_WEBSITE_URL) },
+                onOpenDiscord = { openUrl(AerixDiscordPresence.FAHIMNODES_DISCORD_URL) }
             )
         }
 
@@ -299,7 +299,7 @@ private fun DiscordRichPresenceLivePreview(
                     ) {
                         Image(
                             painter = painterResource(R.drawable.aerix_logo),
-                            contentDescription = "Aerix Cover Art",
+                            contentDescription = "FN LAUNCHER Cover Art",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(62.dp)
@@ -309,7 +309,7 @@ private fun DiscordRichPresenceLivePreview(
                         if (usingOfficialMcProfile) {
                             Image(
                                 painter = painterResource(R.drawable.aerix_logo),
-                                contentDescription = "Aerix Badge",
+                                contentDescription = "FN LAUNCHER Badge",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(22.dp)
