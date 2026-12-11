@@ -271,10 +271,7 @@ fun GameMenuScreen(
                 modifier = Modifier.fillMaxSize().padding(horizontal = AerixSpacing.mdPlus, vertical = AerixSpacing.sm)
             ) {
                 GameWorldSharingScreen(target = target, accent = palette.accent, onBack = { page = GameMenuPage.MAIN },
-                    onResumeGame = callbacks::onResumeGame, onOpenChats = {
-                        choosingInviteRecipient = true
-                        page = GameMenuPage.SOCIALS
-                    })
+                    onResumeGame = callbacks::onResumeGame)
             }
             GameMenuPage.MUSIC -> Box(
                 modifier = Modifier
