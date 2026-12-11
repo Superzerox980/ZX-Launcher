@@ -320,7 +320,7 @@ fun AerixHomeUtilityRail(
             ) { onInstances() }
             RailIconItem(
                 R.drawable.aerix_ic_music_note,
-                "Spotify",
+                "My Music",
                 selectedSection == LauncherSection.MUSICS, activeAccent, expandedRail, compactRail
             ) { onNavigate(LauncherSection.MUSICS) }
             RailIconItem(
