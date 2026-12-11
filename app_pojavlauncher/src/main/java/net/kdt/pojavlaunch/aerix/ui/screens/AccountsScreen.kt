@@ -1746,6 +1746,11 @@ private fun AccountSkinWardrobeView(
                                 )
                             }
                         }
+                        Text(
+                            text = "Custom capes are stored on this device and applied only in supported FN LAUNCHER sessions. This does not upload a cape to your Microsoft / Mojang profile or guarantee that other players can see it online.",
+                            color = AerixSurface.textMuted,
+                            style = MaterialTheme.typography.labelSmall
+                        )
                     }
                 }
             }
