@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <!-- App name part -->
     <string name="app_short_name">FN LAUNCHER</string>
+    <string name="aerix_app_label">FN LAUNCHER</string>
 
     <!-- Action bar part -->
 
