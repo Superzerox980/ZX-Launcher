@@ -249,7 +249,6 @@ fun AerixNavigationRail(
 fun AerixHomeUtilityRail(
     selectedSection: LauncherSection,
     onNavigate: (LauncherSection) -> Unit,
-    onOpenProfile: () -> Unit,
     onQuickTools: () -> Unit,
     onInstances: () -> Unit,
     modifier: Modifier = Modifier
