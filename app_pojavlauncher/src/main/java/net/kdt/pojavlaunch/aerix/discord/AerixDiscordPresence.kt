@@ -1408,7 +1408,7 @@ object AerixDiscordPresence {
         val clickable = AerixPreferences.discordClickableLinks
 
         val usingFastClient = connectedAppId == FAST_CLIENT_APPLICATION_ID
-        val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else clientLogoUrl
+        val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else AERIX_LOGO_URL
         val cardName = if (usingFastClient) "Fast Client" else if (usingMinecraftProfile) "Minecraft" else "FN LAUNCHER"
         // status_display_type: 0 = Name ("Playing Minecraft"), 2 = Details ("In the launcher" / "Playing Minecraft 1.21")
         val statusDisplayType = if (usingMinecraftProfile) 0 else 2
