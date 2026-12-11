@@ -468,7 +468,7 @@ private fun MiraiAccountItemRow(
     val typeLabel = when (account.authType) {
         AuthType.MICROSOFT -> "Microsoft"
         AuthType.ELY_BY -> "Auth Server"
-        AuthType.AERIX -> "FahimNodes Account"
+        AuthType.AERIX -> "External Auth Account"
         AuthType.LOCAL -> "Offline"
     }
     Surface(
@@ -1877,7 +1877,7 @@ private fun SkinPresetGridCard(
 private fun authTypeDisplayLabel(authType: AuthType): String = when (authType) {
     AuthType.MICROSOFT -> "Microsoft Account"
     AuthType.ELY_BY -> "Ely.by Account"
-    AuthType.AERIX -> "FahimNodes Account"
+    AuthType.AERIX -> "External Auth Account"
     AuthType.LOCAL -> "Local / Offline Account"
 }
 
@@ -1895,7 +1895,7 @@ private fun AccountCard(
     val typeLabel = when (account.authType) {
         AuthType.MICROSOFT -> stringResource(R.string.aerix_accounts_type_microsoft)
         AuthType.ELY_BY -> stringResource(R.string.aerix_accounts_type_elyby)
-        AuthType.AERIX -> "FahimNodes Account"
+        AuthType.AERIX -> "External Auth Account"
         AuthType.LOCAL -> stringResource(R.string.aerix_accounts_type_local)
     }
     Column(
