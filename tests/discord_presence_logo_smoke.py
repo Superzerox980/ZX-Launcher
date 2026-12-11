@@ -5,7 +5,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 base = root / 'app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/aerix/discord'
 src = (base / 'AerixDiscordPresence.kt').read_text()
-url = re.search(r'const val FN_LOGO_URL\\s*=\\s*"([^"]+)"', src).group(1)
+url = re.search(r'const val FN_LOGO_URL\s*=\s*"([^"]+)"', src).group(1)
 assert url == ('https://raw.githubusercontent.com/rtxfahim/FN-Launcher/'
                'fahimnodes-branding/All-fn-logo.png')
 
