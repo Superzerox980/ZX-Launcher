@@ -155,7 +155,7 @@ private class HomeActions(
     val select: (AerixInstance) -> Unit,
     val edit: (AerixInstance) -> Unit,
     val create: () -> Unit,
-    val socials: () -> Unit,
+    val spotify: () -> Unit,
     val explore: () -> Unit,
     val library: () -> Unit,
     val files: () -> Unit,
@@ -168,7 +168,6 @@ private class HomeActions(
     val fileManager: () -> Unit,
     val logs: () -> Unit,
     val accounts: () -> Unit,
-    val aerixAccount: () -> Unit,
     val quickTools: () -> Unit,
     val instanceSelector: () -> Unit
 )
@@ -192,7 +191,7 @@ fun HomeScreen(activity: FragmentActivity, navigate: (LauncherSection) -> Unit) 
         select = { PojavInstanceBridge.select(it) },
         edit = { PojavInstanceBridge.edit(activity, it) },
         create = { AerixNav.navigate(LauncherSection.CREATE_INSTANCE) },
-        socials = { navigate(LauncherSection.SOCIALS) },
+        spotify = { navigate(LauncherSection.MUSICS) },
         explore = { navigate(LauncherSection.DISCOVER) },
         library = { navigate(LauncherSection.LIBRARY) },
         files = { PojavInstanceBridge.openGameDirectory(activity) },
@@ -207,7 +206,6 @@ fun HomeScreen(activity: FragmentActivity, navigate: (LauncherSection) -> Unit) 
         fileManager = { navigate(LauncherSection.FILES) },
         logs = { navigate(LauncherSection.LOGS) },
         accounts = { navigate(LauncherSection.ACCOUNTS) },
-        aerixAccount = { AerixNav.navigate(LauncherSection.AERIX_ACCOUNT) },
         quickTools = { navigate(LauncherSection.QUICK_TOOLS) },
         instanceSelector = { navigate(LauncherSection.INSTANCE_SELECTOR) }
     )
@@ -224,6 +222,12 @@ fun HomeScreen(activity: FragmentActivity, navigate: (LauncherSection) -> Unit) 
             instances.filterNot { it == selected }.take(8).ifEmpty { instances.take(8) }
         }
         Column(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(R.drawable.fn_home_logo),
+                contentDescription = "FN LAUNCHER",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth().height(42.dp).padding(horizontal = AerixSpacing.mdPlus)
+            )
             // The switch stays on the page in both skins, so choosing the old look is never a trap.
             AerixUiStyleSwitch(
                 modifier = Modifier
@@ -336,6 +340,12 @@ private fun HomeCharacterStage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(stageGap)
     ) {
+        Image(
+            painter = painterResource(R.drawable.fn_home_logo),
+            contentDescription = "FN LAUNCHER",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxWidth().height(42.dp).padding(horizontal = stagePadding)
+        )
         AerixUiStyleSwitch(
             modifier = Modifier.fillMaxWidth().padding(horizontal = stagePadding, vertical = AerixSpacing.xxs)
         )
@@ -348,7 +358,7 @@ private fun HomeCharacterStage(
                 Text(if (clean) "CHARACTER" else "YOUR CHARACTER", color = AerixSurface.textSecondary,
                     fontSize = if (clean) 9.sp else 10.sp,
                     fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
-                Text(account?.username ?: "Aerix", color = AerixSurface.textPrimary,
+                Text(account?.username ?: "Player", color = AerixSurface.textPrimary,
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             Surface(
@@ -736,7 +746,6 @@ private fun WideHomeDashboard(
             .padding(bottom = AerixSpacing.smPlus),
         verticalArrangement = Arrangement.spacedBy(AerixSpacing.smPlus)
     ) {
-        SameVersionNudgeStrip(selected = selected, accent = accent, onOpenSocials = actions.socials)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -757,7 +766,6 @@ private fun WideHomeDashboard(
             }
         }
         QuickTiles(count, accent, actions, Modifier.fillMaxWidth().height(78.dp), scrollable = false)
-        AerixAccountHomeCard(accent, actions.aerixAccount)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -785,7 +793,6 @@ private fun CompactHomeDashboard(
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(AerixSpacing.sm)) {
-                SameVersionNudgeStrip(selected = selected, accent = accent, onOpenSocials = actions.socials)
                 HomeSectionLabel(stringResource(R.string.aerix_home_your_space), null)
                 QuickTiles(count, accent, actions, Modifier.fillMaxWidth(), scrollable = true)
             }
@@ -803,62 +810,15 @@ private fun CompactHomeDashboard(
         item { TaskSummaryPanel(taskCount, accent, Modifier.fillMaxWidth().height(74.dp)) }
         item { RecentWorldsPanel(recent, selected, accent, actions, Modifier.fillMaxWidth(), lazy = false) }
         item { QuickToolsPanel(accent, actions, Modifier.fillMaxWidth(), scrollable = false) }
-        item { AerixAccountHomeCard(accent, actions.aerixAccount) }
-    }
-}
-
-@Composable
-private fun AerixAccountHomeCard(accent: Color, onClick: () -> Unit) {
-    val signedIn = net.kdt.pojavlaunch.aerix.social.SocialBackend.signedIn
-    Surface(
-        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(AerixRadii.card),
-        color = AerixSurface.panelRaised,
-        border = BorderStroke(AerixSpacing.hairline, accent.copy(alpha = 0.5f))
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(R.drawable.aerix_ic_person_outlined), contentDescription = null,
-                tint = accent, modifier = Modifier.size(22.dp))
-            Column(Modifier.weight(1f)) {
-                Text(if (signedIn) "Aerix account" else "Sign in to Aerix account",
-                    color = AerixSurface.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text("Minecraft name, skin & cape", color = AerixSurface.textSecondary, fontSize = 10.sp)
-            }
-            Text("›", color = accent, fontSize = 22.sp)
-        }
     }
 }
 
 @Composable
 private fun QuickTiles(count: Int, accent: Color, actions: HomeActions, modifier: Modifier, scrollable: Boolean) {
     val rowModifier = if (scrollable) modifier.horizontalScroll(rememberScrollState()) else modifier
-    // The Socials tile tells you who is around without opening anything.
-    val socialContext = androidx.compose.ui.platform.LocalContext.current
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        net.kdt.pojavlaunch.aerix.social.SocialBackend.attach(socialContext)
-        if (net.kdt.pojavlaunch.aerix.social.SocialBackend.signedIn) {
-            net.kdt.pojavlaunch.aerix.social.SocialBackend.refreshFriends()
-            net.kdt.pojavlaunch.aerix.social.SocialBackend.refreshParties()
-            net.kdt.pojavlaunch.aerix.social.SocialBackend.refreshPartyInvites()
-            net.kdt.pojavlaunch.aerix.social.SocialBackend.unreadCount()
-        }
-    }
-    val playableNow = net.kdt.pojavlaunch.aerix.social.SocialBackend.friends.count { it.online && !it.pendingIncoming && !it.pendingOutgoing }
-    val waiting = net.kdt.pojavlaunch.aerix.social.SocialBackend.totalActionableBadge
-    val socialSubtitle = when {
-        playableNow > 0 && waiting > 0 -> "$playableNow online · $waiting waiting"
-        playableNow > 0 -> "$playableNow online now"
-        waiting > 0 -> "$waiting unread / invite${if (waiting == 1) "" else "s"}"
-        else -> stringResource(R.string.aerix_home_quick_socials_sub)
-    }
     Row(modifier = rowModifier, horizontalArrangement = Arrangement.spacedBy(AerixSpacing.smPlus)) {
         val tiles = listOf(
-            // The card that used to open the instance creator now opens Socials: creating an
-            // instance lives on the rail's + button and in the library, where it is not competing
-            // with the one thing the launcher can do that no other launcher can.
-            Triple(R.drawable.aerix_ic_people, stringResource(R.string.aerix_home_quick_socials) to socialSubtitle, accent to actions.socials),
+            Triple(R.drawable.aerix_ic_music_note, "Connect Spotify" to "Connect your Spotify account", accent to actions.spotify),
             Triple(R.drawable.aerix_ic_search, stringResource(R.string.aerix_home_quick_explore) to stringResource(R.string.aerix_home_quick_explore_sub), AerixSurface.glassBlue to actions.explore),
             Triple(R.drawable.aerix_ic_dashboard_filled, stringResource(R.string.aerix_home_quick_library) to stringResource(R.string.aerix_home_quick_library_sub, count), AerixSurface.glassViolet to actions.library),
             Triple(R.drawable.aerix_ic_folder_outlined, stringResource(R.string.aerix_home_quick_files) to stringResource(R.string.aerix_home_quick_files_sub), AerixSurface.glassRose to actions.fileManager)
@@ -1178,68 +1138,6 @@ private fun HomeToolAction(label: String, iconRes: Int, accent: Color, onClick: 
     }
 }
 
-@Composable
-private fun SameVersionNudgeStrip(
-    selected: AerixInstance?,
-    accent: Color,
-    onOpenSocials: () -> Unit
-) {
-    val myVer = remember(selected?.versionId) {
-        net.kdt.pojavlaunch.aerix.social.SocialBackend.extractMcVersion(selected?.versionId)
-    } ?: return
-    val matching = net.kdt.pojavlaunch.aerix.social.SocialBackend.friends.filter { f ->
-        !f.pendingIncoming && !f.pendingOutgoing && f.online && f.mcVersion.equals(myVer, ignoreCase = true)
-    }
-    if (matching.isEmpty()) return
-    val names = matching.take(2).joinToString(", ") { it.effectiveName }
-    val shape = RoundedCornerShape(AerixRadii.control)
-    Surface(
-        shape = shape,
-        color = accent.copy(alpha = 0.14f),
-        border = BorderStroke(AerixSpacing.hairline, accent.copy(alpha = 0.48f)),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onOpenSocials)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = AerixSpacing.md, vertical = AerixSpacing.xsPlus),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AerixSpacing.sm)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.aerix_ic_people),
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(15.dp)
-            )
-            Text(
-                text = "$names ${if (matching.size == 1) "is" else "are"} also on $myVer — tap to party up or join!",
-                color = AerixSurface.textPrimary,
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Icon(
-                painter = painterResource(R.drawable.aerix_ic_chevron_right),
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(15.dp)
-            )
-        }
-    }
-}
-
-
-/**
- * The dashboard's own switch between the two launcher skins.
- *
- * It sits at the very top because that is where a player looks for "make this look like the other
- * one", and it is a pair of pills with a sliding highlight rather than a checkbox: pressing a name
- * and watching the page move into its new position is the whole point of the choice, and a
- * confirmation dialog or a restart would take that away.
- */
 @Composable
 private fun AerixUiStyleSwitch(modifier: Modifier = Modifier) {
     val selected = AerixPreferences.uiStyle
