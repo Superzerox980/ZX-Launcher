@@ -67,7 +67,6 @@ import net.kdt.pojavlaunch.aerix.bridge.PojavAccountBridge
 import net.kdt.pojavlaunch.aerix.bridge.PojavInstanceEditorBridge
 import net.kdt.pojavlaunch.aerix.components.AerixBackground
 import net.kdt.pojavlaunch.aerix.discord.AerixDiscordPresence
-import net.kdt.pojavlaunch.aerix.social.SocialBackend
 import net.kdt.pojavlaunch.aerix.festivals.FestivalEffectsHost
 import net.kdt.pojavlaunch.aerix.festivals.FestivalTitleText
 import net.kdt.pojavlaunch.aerix.festivals.rememberTodayFestivals
@@ -97,7 +96,7 @@ import net.kdt.pojavlaunch.aerix.ui.screens.InstanceSelectorScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.JarExecutionScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.QuickToolsScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.LibraryScreen
-import net.kdt.pojavlaunch.aerix.ui.screens.MusicsScreen
+import net.kdt.pojavlaunch.aerix.ui.screens.SpotifyConnectScreen
 import net.kdt.pojavlaunch.aerix.bridge.AerixInstallQueue
 import net.kdt.pojavlaunch.aerix.ui.screens.AerixInstallPanel
 import net.kdt.pojavlaunch.aerix.ui.screens.AerixInstallPill
@@ -105,8 +104,6 @@ import net.kdt.pojavlaunch.aerix.ui.screens.LogScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.OfflineAccountScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.SettingsScreen
 import net.kdt.pojavlaunch.aerix.ui.screens.ServersScreen
-import net.kdt.pojavlaunch.aerix.ui.screens.SocialsScreen
-import net.kdt.pojavlaunch.aerix.ui.screens.SocialsNavigation
 import net.kdt.pojavlaunch.aerix.ui.screens.ModpacksScreen
 
 @Composable
@@ -115,7 +112,6 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     val introPlaying = AerixIntroState.active
     if (!introPlaying) {
         net.kdt.pojavlaunch.aerix.ui.screens.FirstRunNotificationPopupHost(activity)
-        net.kdt.pojavlaunch.aerix.ui.screens.LauncherUpdateNoticeHost(activity)
     }
     val section = AerixNav.section
     var clientOwnerPage by rememberSaveable { mutableStateOf(ClientOwnerPage.OWNERS) }
@@ -163,12 +159,8 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
     // Lifecycle grace-period clear (5 minutes) on leaving the app is driven by LauncherActivity.onStart/onStop.
     LaunchedEffect(Unit) {
         AerixDiscordPresence.attach(activity)
-        net.kdt.pojavlaunch.aerix.music.AerixMusicController.attach(activity)
     }
-    val activePartySnapshot = SocialBackend.parties
-        .firstOrNull { !it.isExpired() }
-        ?.let { "${it.id}:${it.memberCount}:${it.maxMembers}" }
-    LaunchedEffect(section, activePartySnapshot) {
+    LaunchedEffect(section) {
         AerixDiscordPresence.inLauncher(section.name)
     }
 
@@ -207,11 +199,11 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                             LauncherSection.JAR_EXECUTION -> JarExecutionScreen(activity, navigate)
                             LauncherSection.INSTANCE_SELECTOR -> InstanceSelectorScreen(activity, navigate)
                             LauncherSection.AERIX_CLIENT -> ClientHubScreen(activity, clientOwnerPage) { clientOwnerPage = it }
-                            LauncherSection.MUSICS -> MusicsScreen(activity)
+                            LauncherSection.MUSICS -> SpotifyConnectScreen()
                             LauncherSection.LIBRARY -> LibraryScreen(activity)
                             LauncherSection.SERVERS -> ServersScreen(activity)
                             LauncherSection.MODPACKS -> ModpacksScreen(navigate)
-                            LauncherSection.SOCIALS -> SocialsScreen(activity) { AerixNav.finishTo(LauncherSection.HOME) }
+                            LauncherSection.SOCIALS -> HomeScreen(activity, navigate)
                             LauncherSection.DISCOVER, LauncherSection.DOWNLOADS -> DiscoverScreen(activity, navigate)
                             LauncherSection.FILES -> FileManagerScreen(activity)
                             LauncherSection.LOGS -> LogScreen(activity)
