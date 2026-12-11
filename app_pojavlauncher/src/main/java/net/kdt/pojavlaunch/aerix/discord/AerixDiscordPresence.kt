@@ -80,6 +80,7 @@ object AerixDiscordPresence {
         "https://raw.githubusercontent.com/entitybrian69-bit/Aerix-launcher/4a3b1c37a8d4838eaa5cb8933610db7fb6efdec5/assets/aerix-logo.png"
 
     /** Verified Discord catalog IDs for Minecraft's native Game Profile sheet. */
+    const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/app_pojavlauncher/src/main/res/drawable-nodpi/client_owner_mx_inspire.jpg"
     const val FAST_CLIENT_APPLICATION_ID = 1580986405880987853L
     const val MINECRAFT_PRIMARY_APP_ID = 1402418491272986635L
     const val MINECRAFT_LEGACY_APP_ID = 356875570916753438L
@@ -1406,11 +1407,13 @@ object AerixDiscordPresence {
         val usingMinecraftProfile = isMinecraftCatalogId(connectedAppId)
         val clickable = AerixPreferences.discordClickableLinks
 
-        val cardName = if (connectedAppId == FAST_CLIENT_APPLICATION_ID) "Fast Client" else if (usingMinecraftProfile) "Minecraft" else "FN LAUNCHER"
+        val usingFastClient = connectedAppId == FAST_CLIENT_APPLICATION_ID
+        val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else clientLogoUrl
+        val cardName = if (usingFastClient) "Fast Client" else if (usingMinecraftProfile) "Minecraft" else "FN LAUNCHER"
         // status_display_type: 0 = Name ("Playing Minecraft"), 2 = Details ("In the launcher" / "Playing Minecraft 1.21")
         val statusDisplayType = if (usingMinecraftProfile) 0 else 2
-        val effectiveDetails = if (usingMinecraftProfile && !details.contains("Aerix", ignoreCase = true)) {
-            "$details · via Aerix Launcher"
+        val effectiveDetails = if (usingMinecraftProfile && !details.contains("FN", ignoreCase = true)) {
+            "$details · via FN LAUNCHER"
         } else {
             details
         }
@@ -1465,28 +1468,28 @@ object AerixDiscordPresence {
                 assets.put("large_text", "Server: $serverLabel$addrNote · ${activeActivityLine ?: "Playing Multiplayer"}".take(128))
                 if (validPackIcon != null) {
                     assets.put("small_image", validPackIcon)
-                    assets.put("small_text", "$stackCaption · via Aerix Launcher".take(128))
+                    assets.put("small_text", "$stackCaption · via FN LAUNCHER".take(128))
                 } else {
-                    assets.put("small_image", AERIX_LOGO_URL)
-                    assets.put("small_text", "Aerix Launcher · $stackCaption".take(128))
+                    assets.put("small_image", clientLogoUrl)
+                    assets.put("small_text", "FN LAUNCHER · $stackCaption".take(128))
                 }
             }
             validPackIcon != null -> {
                 assets.put("large_image", validPackIcon)
                 assets.put("large_text", "$stackCaption · ${activeActivityLine ?: state}".take(128))
-                assets.put("small_image", AERIX_LOGO_URL)
-                assets.put("small_text", "Aerix Launcher — ${activeActivityLine ?: "Tap to join Discord"}".take(128))
+                assets.put("small_image", clientLogoUrl)
+                assets.put("small_text", "FN LAUNCHER — ${activeActivityLine ?: "Tap to join Discord"}".take(128))
             }
             else -> {
-                assets.put("large_image", AERIX_LOGO_URL)
+                assets.put("large_image", clientLogoUrl)
                 assets.put("large_text", if (usingMinecraftProfile) {
-                    "Aerix Launcher · $stackCaption".take(128)
+                    "FN LAUNCHER · $stackCaption".take(128)
                 } else {
-                    "Aerix Launcher — Official Website & Info"
+                    "FN LAUNCHER — FahimNodes Website & Info"
                 })
                 if (usingMinecraftProfile) {
-                    assets.put("small_image", AERIX_LOGO_URL)
-                    assets.put("small_text", "Powered by Aerix Launcher")
+                    assets.put("small_image", clientLogoUrl)
+                    assets.put("small_text", "Powered by FN LAUNCHER")
                 }
             }
         }
@@ -1509,12 +1512,12 @@ object AerixDiscordPresence {
                 val buttons = JSONArray()
                     .put(
                         JSONObject()
-                            .put("label", "About Aerix Launcher")
+                            .put("label", "About FN LAUNCHER")
                             .put("url", AERIX_WEBSITE_URL)
                     )
                     .put(
                         JSONObject()
-                            .put("label", "Join Aerix Discord")
+                            .put("label", "Join FahimNodes Discord")
                             .put("url", AERIX_DISCORD_URL)
                     )
                 activity.put("buttons", buttons)
