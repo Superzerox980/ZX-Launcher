@@ -74,12 +74,13 @@ object AerixDiscordPresence {
     private const val MAX_ASSET_URL_LEN = 256
 
     /** Official clickable destinations & artwork for Aerix Rich Presence cards. */
-    const val AERIX_WEBSITE_URL = "https://entitybrian69-bit.github.io/Aerix-launcher/"
-    const val AERIX_DISCORD_URL = "https://discord.gg/RS7q9KaCm6"
+    const val AERIX_WEBSITE_URL = "https://hub.fahimnodes.top"
+    const val AERIX_DISCORD_URL = "https://dc.gg/Fahimnodes"
     const val AERIX_LOGO_URL =
         "https://raw.githubusercontent.com/entitybrian69-bit/Aerix-launcher/4a3b1c37a8d4838eaa5cb8933610db7fb6efdec5/assets/aerix-logo.png"
 
     /** Verified Discord catalog IDs for Minecraft's native Game Profile sheet. */
+    const val FAST_CLIENT_APPLICATION_ID = 1580986405880987853L
     const val MINECRAFT_PRIMARY_APP_ID = 1402418491272986635L
     const val MINECRAFT_LEGACY_APP_ID = 356875570916753438L
 
@@ -379,6 +380,7 @@ object AerixDiscordPresence {
 
     private fun resolveDesiredAppId(): Long? {
         val baseId = DiscordAppId.asLong(appContext) ?: return null
+        if (!DiscordAppId.hasCustomOverride() && inGameMode && activeModpackName.equals("Fast Client", ignoreCase = true)) return FAST_CLIENT_APPLICATION_ID
         if (inGameMode && AerixPreferences.discordGameProfileMode && !DiscordAppId.hasCustomOverride()) {
             val candidates = listOf(MINECRAFT_PRIMARY_APP_ID, MINECRAFT_LEGACY_APP_ID, baseId)
             return candidates.firstOrNull { it !in rejectedAppIds } ?: baseId
@@ -1404,7 +1406,7 @@ object AerixDiscordPresence {
         val usingMinecraftProfile = isMinecraftCatalogId(connectedAppId)
         val clickable = AerixPreferences.discordClickableLinks
 
-        val cardName = if (usingMinecraftProfile) "Minecraft" else "Aerix Launcher"
+        val cardName = if (connectedAppId == FAST_CLIENT_APPLICATION_ID) "Fast Client" else if (usingMinecraftProfile) "Minecraft" else "FN LAUNCHER"
         // status_display_type: 0 = Name ("Playing Minecraft"), 2 = Details ("In the launcher" / "Playing Minecraft 1.21")
         val statusDisplayType = if (usingMinecraftProfile) 0 else 2
         val effectiveDetails = if (usingMinecraftProfile && !details.contains("Aerix", ignoreCase = true)) {
@@ -1664,7 +1666,7 @@ object AerixDiscordPresence {
  * setup. A user can still override it in Settings → Launcher; blank means "use this".
  */
 object AerixDiscordApp {
-    const val DEFAULT_APPLICATION_ID = "1563812135744839771"
+    const val DEFAULT_APPLICATION_ID = "1580982904299847702"
 }
 
 /**
