@@ -234,7 +234,7 @@
 
     <!-- About -->
     <string name="aerix_about_title">About</string>
-    <string name="aerix_about_subtitle">FN LAUNCHER</string>
+    <string name="aerix_about_subtitle">FROM FAHIMNODES TEAM</string>
     <string name="aerix_about_version">Version %1$s</string>
     <string name="aerix_about_license">GNU General Public License v3.0</string>
     <string name="aerix_about_credits">Original interface: Aerix / Zalith Launcher 2 (MovTery and contributors). Original launcher core: PojavLauncher / MojoLauncher (PojavLauncherTeam and contributors). FN LAUNCHER branding and customization: RTX FAHIM and DERX SIFAT.</string>
