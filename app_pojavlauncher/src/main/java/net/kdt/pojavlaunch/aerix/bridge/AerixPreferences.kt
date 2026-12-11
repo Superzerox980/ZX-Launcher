@@ -95,7 +95,7 @@ object AerixPreferences {
     /** Attach modpack art, clickable info URLs, and action buttons to Discord Rich Presence cards. */
     const val KEY_DISCORD_CLICKABLE_LINKS = "aerixDiscordClickableLinks"
 
-    const val DEFAULT_CUSTOM_COLOR = 0xFF8DEFE0.toInt()
+    const val DEFAULT_CUSTOM_COLOR = 0xFFFFB56B.toInt()
     const val DEFAULT_BACKGROUND_OPACITY = 60
 
     /**
@@ -124,7 +124,7 @@ object AerixPreferences {
     var layoutTransparency by mutableIntStateOf(DEFAULT_LAYOUT_TRANSPARENCY)
         private set
     /** The dashboard skin, as state so switching it recomposes the shell instead of restarting it. */
-    var uiStyle by mutableStateOf(AerixLauncherUiStyle.CLEAN)
+    var uiStyle by mutableStateOf(AerixLauncherUiStyle.PREMIUM)
         private set
 
     var fullScreen by mutableStateOf(true)
@@ -222,8 +222,8 @@ object AerixPreferences {
         layoutTransparency = p.getInt(KEY_LAYOUT_TRANSPARENCY, DEFAULT_LAYOUT_TRANSPARENCY).coerceIn(25, 100)
         fullScreen = p.getBoolean(KEY_FULL_SCREEN, true)
         uiStyle = runCatching {
-            AerixLauncherUiStyle.valueOf(p.getString(KEY_UI_STYLE, AerixLauncherUiStyle.CLEAN.name)!!)
-        }.getOrDefault(AerixLauncherUiStyle.CLEAN)
+            AerixLauncherUiStyle.valueOf(p.getString(KEY_UI_STYLE, AerixLauncherUiStyle.PREMIUM.name)!!)
+        }.getOrDefault(AerixLauncherUiStyle.PREMIUM)
         animateSpeed = p.getInt(KEY_ANIMATE_SPEED, DEFAULT_ANIMATE_SPEED).coerceIn(0, 10)
         selectedWallpaper = p.getString(KEY_SELECTED_WALLPAPER, DEFAULT_WALLPAPER) ?: DEFAULT_WALLPAPER
         lastSection = p.getString(KEY_LAST_SECTION, "HOME") ?: "HOME"

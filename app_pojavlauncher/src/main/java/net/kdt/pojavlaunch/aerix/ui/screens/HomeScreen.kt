@@ -155,7 +155,7 @@ private class HomeActions(
     val select: (AerixInstance) -> Unit,
     val edit: (AerixInstance) -> Unit,
     val create: () -> Unit,
-    val spotify: () -> Unit,
+    val music: () -> Unit,
     val explore: () -> Unit,
     val library: () -> Unit,
     val files: () -> Unit,
@@ -191,7 +191,7 @@ fun HomeScreen(activity: FragmentActivity, navigate: (LauncherSection) -> Unit) 
         select = { PojavInstanceBridge.select(it) },
         edit = { PojavInstanceBridge.edit(activity, it) },
         create = { AerixNav.navigate(LauncherSection.CREATE_INSTANCE) },
-        spotify = { navigate(LauncherSection.MUSICS) },
+        music = { navigate(LauncherSection.MUSICS) },
         explore = { navigate(LauncherSection.DISCOVER) },
         library = { navigate(LauncherSection.LIBRARY) },
         files = { PojavInstanceBridge.openGameDirectory(activity) },
@@ -818,7 +818,7 @@ private fun QuickTiles(count: Int, accent: Color, actions: HomeActions, modifier
     val rowModifier = if (scrollable) modifier.horizontalScroll(rememberScrollState()) else modifier
     Row(modifier = rowModifier, horizontalArrangement = Arrangement.spacedBy(AerixSpacing.smPlus)) {
         val tiles = listOf(
-            Triple(R.drawable.aerix_ic_music_note, "Connect Spotify" to "Connect your Spotify account", accent to actions.spotify),
+            Triple(R.drawable.aerix_ic_music_note, "My Music" to "Import and play your audio files", accent to actions.music),
             Triple(R.drawable.aerix_ic_search, stringResource(R.string.aerix_home_quick_explore) to stringResource(R.string.aerix_home_quick_explore_sub), AerixSurface.glassBlue to actions.explore),
             Triple(R.drawable.aerix_ic_dashboard_filled, stringResource(R.string.aerix_home_quick_library) to stringResource(R.string.aerix_home_quick_library_sub, count), AerixSurface.glassViolet to actions.library),
             Triple(R.drawable.aerix_ic_folder_outlined, stringResource(R.string.aerix_home_quick_files) to stringResource(R.string.aerix_home_quick_files_sub), AerixSurface.glassRose to actions.fileManager)

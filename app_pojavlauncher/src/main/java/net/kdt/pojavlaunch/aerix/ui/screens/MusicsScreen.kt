@@ -2,7 +2,7 @@ package net.kdt.pojavlaunch.aerix.ui.screens
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.fragment.app.FragmentActivity
 import net.kdt.pojavlaunch.aerix.music.LocalMusicLibraryPanel
 import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager

@@ -199,7 +199,7 @@ fun AerixNavigationRail(
                 RailIconItem(R.drawable.aerix_ic_add, stringResource(R.string.create_instance),
                     selectedSection == LauncherSection.CREATE_INSTANCE, activeAccent, expandedRail, compactRail,
                     onClick = onCreateInstance, guideKey = AerixGuideState.CREATE)
-                RailIconItem(R.drawable.aerix_ic_music_note, "Spotify",
+                RailIconItem(R.drawable.aerix_ic_music_note, "My Music",
                     selectedSection == LauncherSection.MUSICS, activeAccent, expandedRail, compactRail,
                     onClick = { onNavigate(LauncherSection.MUSICS) })
                 RailIconItem(R.drawable.aerix_ic_sports_esports_outlined, "Servers",
@@ -208,7 +208,7 @@ fun AerixNavigationRail(
                 // sidebar, so it is not listed next to the launcher's own sections.
                 RailIconItem(R.drawable.aerix_ic_public, stringResource(R.string.aerix_nav_discover),
                     discoverSelected(selectedSection), activeAccent, expandedRail, compactRail) { onNavigate(LauncherSection.DISCOVER) }
-                RailIconItem(R.drawable.aerix_ic_rocket_launch_filled, "Our other new releases",
+                RailIconItem(R.drawable.aerix_ic_rocket_launch_filled, "FahimNodes",
                     selectedSection == LauncherSection.OTHER_RELEASES, activeAccent, expandedRail, compactRail) { onNavigate(LauncherSection.OTHER_RELEASES) }
                 RailIconItem(R.drawable.aerix_ic_archive_filled, "Our modpacks",
                     selectedSection == LauncherSection.MODPACKS, activeAccent, expandedRail, compactRail,
