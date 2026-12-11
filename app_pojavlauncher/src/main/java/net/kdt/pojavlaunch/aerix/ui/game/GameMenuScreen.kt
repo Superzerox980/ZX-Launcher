@@ -409,15 +409,6 @@ private fun GameMenuMainPage(
                         onClick = { onCloseRequest(); callbacks.onQuickSettings() }
                     )
                     CompactMenuButton(
-                        label = stringResource(R.string.aerix_home_quick_socials),
-                        iconRes = R.drawable.aerix_ic_people,
-                        color = palette.tiles[4],
-                        compact = compact,
-                        height = rowHeight,
-                        badgeCount = net.kdt.pojavlaunch.aerix.social.SocialBackend.totalActionableBadge,
-                        onClick = onOpenSocials
-                    )
-                    CompactMenuButton(
                         label = "World Sharing",
                         iconRes = R.drawable.aerix_ic_public,
                         color = palette.tiles[3],
@@ -440,16 +431,6 @@ private fun GameMenuMainPage(
                         compact = compact,
                         height = rowHeight,
                         onClick = { onCloseRequest(); callbacks.onScreenRecorder() }
-                    )
-                    CompactMenuButton(
-                        label = net.kdt.pojavlaunch.aerix.music.AerixMusicController.playbackState.currentTrack?.let {
-                            "Music · ${it.title}"
-                        } ?: "Music",
-                        iconRes = R.drawable.aerix_ic_music_note,
-                        color = palette.tiles[2],
-                        compact = compact,
-                        height = rowHeight,
-                        onClick = onOpenMusic
                     )
                     CompactMenuButton(
                         label = stringResource(R.string.aerix_ingame_menu_force_close),
