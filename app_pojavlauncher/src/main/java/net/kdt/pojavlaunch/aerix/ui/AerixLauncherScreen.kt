@@ -193,7 +193,7 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                         label = "aerixSection"
                     ) { target ->
                         when (target) {
-                            LauncherSection.OTHER_RELEASES -> FahimNodesServicesScreen(activity, navigate)
+                            LauncherSection.OTHER_RELEASES -> net.kdt.pojavlaunch.aerix.ui.screens.FahimNodesServicesScreen(activity, navigate)
                             LauncherSection.HOME -> HomeScreen(activity, navigate)
                             LauncherSection.QUICK_TOOLS -> QuickToolsScreen(activity, navigate)
                             LauncherSection.JAR_EXECUTION -> JarExecutionScreen(activity, navigate)

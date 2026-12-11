@@ -160,7 +160,11 @@ fun AccountsScreen(activity: FragmentActivity) {
     ) { uri: Uri? ->
         val target = current ?: accounts.firstOrNull()
         if (uri != null && target != null) {
-            PojavAccountBridge.equipCapeFromUri(activity, target, uri)
+            if (PojavAccountBridge.hasPremiumMinecraftProfile(target)) {
+                PojavAccountBridge.equipCapeFromUri(activity, target, uri)
+            } else {
+                Toast.makeText(activity, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -315,17 +319,6 @@ fun AccountsScreen(activity: FragmentActivity) {
                     onClick = { AerixNav.navigate(LauncherSection.ADD_ACCOUNT) }
                 )
                 MiraiTopAccountPill(
-                    text = "Aerix",
-                    onClick = {
-                        if (net.kdt.pojavlaunch.aerix.social.SocialBackend.signedIn) {
-                            AuthType.AERIX.createAuth().createAccount(PojavAccountBridge, "")
-                        } else {
-                            Toast.makeText(activity, "Sign in to Aerix Social and choose a game name first", Toast.LENGTH_LONG).show()
-                            AerixNav.navigate(LauncherSection.SOCIALS)
-                        }
-                    }
-                )
-                MiraiTopAccountPill(
                     text = "Offline",
                     onClick = { showOfflineDialog = true }
                 )
@@ -340,6 +333,8 @@ fun AccountsScreen(activity: FragmentActivity) {
                         val target = current ?: accounts.firstOrNull()
                         if (target == null) {
                             Toast.makeText(activity, "Add or select an account first", Toast.LENGTH_SHORT).show()
+                        } else if (!PojavAccountBridge.hasPremiumMinecraftProfile(target)) {
+                            Toast.makeText(activity, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
                         } else {
                             runCatching {
                                 capeFilePicker.launch(arrayOf("image/png", "image/*"))
@@ -473,7 +468,7 @@ private fun MiraiAccountItemRow(
     val typeLabel = when (account.authType) {
         AuthType.MICROSOFT -> "Microsoft"
         AuthType.ELY_BY -> "Auth Server"
-        AuthType.AERIX -> "Aerix Auth"
+        AuthType.AERIX -> "FahimNodes Account"
         AuthType.LOCAL -> "Offline"
     }
     Surface(
@@ -1023,7 +1018,11 @@ private fun AccountSkinWardrobeView(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            PojavAccountBridge.equipCapeFromUri(activity, account, uri)
+            if (PojavAccountBridge.hasPremiumMinecraftProfile(account)) {
+                PojavAccountBridge.equipCapeFromUri(activity, account, uri)
+            } else {
+                Toast.makeText(activity, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -1036,6 +1035,10 @@ private fun AccountSkinWardrobeView(
     }
 
     fun launchCapePicker() {
+        if (!PojavAccountBridge.hasPremiumMinecraftProfile(account)) {
+            Toast.makeText(activity, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+            return
+        }
         runCatching {
             capeDocumentPicker.launch(arrayOf("image/png", "image/*"))
         }.onFailure {
@@ -1642,6 +1645,13 @@ private fun AccountSkinWardrobeView(
                         )
                     }
 
+                    if (!PojavAccountBridge.hasPremiumMinecraftProfile(account)) {
+                        Text(
+                            text = "Cape change is available after adding a premium Microsoft Minecraft account.",
+                            color = AerixSurface.textSecondary,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                     // Bottom Action Buttons: Equip Skin from Internal Storage (.png), Equip Cape (.png), Reset to Default
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -1679,6 +1689,7 @@ private fun AccountSkinWardrobeView(
                         ) {
                             OutlinedButton(
                                 onClick = { launchCapePicker() },
+                                enabled = PojavAccountBridge.hasPremiumMinecraftProfile(account),
                                 shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
                                 colors = ButtonDefaults.outlinedButtonColors(
@@ -1861,7 +1872,7 @@ private fun SkinPresetGridCard(
 private fun authTypeDisplayLabel(authType: AuthType): String = when (authType) {
     AuthType.MICROSOFT -> "Microsoft Account"
     AuthType.ELY_BY -> "Ely.by Account"
-    AuthType.AERIX -> "Aerix Account"
+    AuthType.AERIX -> "FahimNodes Account"
     AuthType.LOCAL -> "Local / Offline Account"
 }
 

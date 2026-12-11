@@ -969,12 +969,26 @@ object PojavAccountBridge : LoginListener {
         }.getOrNull()
     }
 
+    /** True only for a signed-in Microsoft account that has a real Minecraft profile. */
+    fun hasPremiumMinecraftProfile(account: AerixAccount?): Boolean {
+        if (account == null || account.authType != AuthType.MICROSOFT) return false
+        val uuid = account.source.profileId?.replace("-", "")?.trim().orEmpty()
+        return account.username.isNotBlank() &&
+            uuid.length == 32 &&
+            uuid.any { it != '0' }
+    }
+
     fun equipCapeFromUri(
         context: Context,
         account: AerixAccount,
         uri: Uri,
         onDone: (Boolean) -> Unit = {}
     ) {
+        if (!hasPremiumMinecraftProfile(account)) {
+            Toast.makeText(context, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+            onDone(false)
+            return
+        }
         val appCtx = context.applicationContext
         PojavApplication.sExecutorService.execute {
             val ok = runCatching {
