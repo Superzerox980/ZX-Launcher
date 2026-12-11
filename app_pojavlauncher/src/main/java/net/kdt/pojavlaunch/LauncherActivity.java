@@ -416,8 +416,10 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private static boolean shouldPlayIntroOnLaunch(Bundle savedInstanceState, Intent intent) {
-        // FN LAUNCHER starts directly at the launcher screen without the extra video intro.
-        return false;
+        // Play the bundled FN loading video on a fresh app launch. Do not replay it when Android
+        // recreates the Activity with saved state, unless an explicit replay request was supplied.
+        return savedInstanceState == null
+                || (intent != null && intent.getBooleanExtra(EXTRA_PLAY_INTRO, false));
     }
 
     @Override
