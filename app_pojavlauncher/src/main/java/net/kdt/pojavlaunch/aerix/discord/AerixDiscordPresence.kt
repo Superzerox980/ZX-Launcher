@@ -74,10 +74,10 @@ object AerixDiscordPresence {
     private const val MAX_ASSET_URL_LEN = 256
 
     /** Official clickable destinations & artwork for Aerix Rich Presence cards. */
-    const val AERIX_WEBSITE_URL = "https://hub.fahimnodes.top"
-    const val AERIX_DISCORD_URL = "https://dc.gg/Fahimnodes"
-    const val AERIX_LOGO_URL =
-        "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/app_pojavlauncher/src/main/res/drawable-nodpi/aerix_logo.png"
+    const val FAHIMNODES_WEBSITE_URL = "https://hub.fahimnodes.top"
+    const val FAHIMNODES_DISCORD_URL = "https://dc.gg/Fahimnodes"
+    const val FN_LOGO_URL =
+        "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/All-fn-logo.png"
 
     /** Verified Discord catalog IDs for Minecraft's native Game Profile sheet. */
     const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/app_pojavlauncher/src/main/res/drawable-nodpi/fastclient_instance.png"
@@ -1408,7 +1408,7 @@ object AerixDiscordPresence {
         val clickable = AerixPreferences.discordClickableLinks
 
         val usingFastClient = connectedAppId == FAST_CLIENT_APPLICATION_ID
-        val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else AERIX_LOGO_URL
+        val clientLogoUrl = if (usingFastClient) FAST_CLIENT_LOGO_URL else FN_LOGO_URL
         val cardName = if (usingFastClient) "Fast Client" else if (usingMinecraftProfile) "Minecraft" else "FN LAUNCHER"
         // status_display_type: 0 = Name ("Playing Minecraft"), 2 = Details ("In the launcher" / "Playing Minecraft 1.21")
         val statusDisplayType = if (usingMinecraftProfile) 0 else 2
@@ -1502,23 +1502,23 @@ object AerixDiscordPresence {
                 "https://mcsrvstat.us/server/$it"
             }
             val packUrl = activeModpackPageUrl?.takeIf { isValidHttpAssetUrl(it) }
-            activity.put("details_url", packUrl ?: AERIX_WEBSITE_URL)
-            activity.put("state_url", AERIX_DISCORD_URL)
-            assets.put("large_url", serverPageUrl ?: packUrl ?: AERIX_WEBSITE_URL)
+            activity.put("details_url", packUrl ?: FAHIMNODES_WEBSITE_URL)
+            activity.put("state_url", FAHIMNODES_DISCORD_URL)
+            assets.put("large_url", serverPageUrl ?: packUrl ?: FAHIMNODES_WEBSITE_URL)
             if (validPackIcon != null || validServerIcon != null || usingMinecraftProfile) {
-                assets.put("small_url", packUrl ?: AERIX_DISCORD_URL)
+                assets.put("small_url", packUrl ?: FAHIMNODES_DISCORD_URL)
             }
             if (supportsExtendedFields) {
                 val buttons = JSONArray()
                     .put(
                         JSONObject()
                             .put("label", "About FN LAUNCHER")
-                            .put("url", AERIX_WEBSITE_URL)
+                            .put("url", FAHIMNODES_WEBSITE_URL)
                     )
                     .put(
                         JSONObject()
                             .put("label", "Join FahimNodes Discord")
-                            .put("url", AERIX_DISCORD_URL)
+                            .put("url", FAHIMNODES_DISCORD_URL)
                     )
                 activity.put("buttons", buttons)
             }
@@ -1635,7 +1635,7 @@ object AerixDiscordPresence {
         const val MUSICS = "Listening to music"
         const val DISCOVER = "Browsing versions"
         const val CREATE_INSTANCE = "Creating an instance"
-        const val MODPACKS = "Browsing Aerix modpacks"
+        const val MODPACKS = "Browsing FahimNodes modpacks"
         const val SETTINGS = "In settings"
         const val ACCOUNTS = "Managing accounts"
         const val FILES = "In the file browser"
@@ -1668,7 +1668,7 @@ object AerixDiscordPresence {
  * has to be this application and not a per-user one: every install shows the same card with no
  * setup. A user can still override it in Settings → Launcher; blank means "use this".
  */
-object AerixDiscordApp {
+object FahimNodesDiscordApp {
     const val DEFAULT_APPLICATION_ID = "1580982904299847702"
 }
 
@@ -1683,7 +1683,7 @@ object DiscordAppId {
     /** The override from settings, or the application id this build ships with. */
     fun effective(): String {
         val raw = AerixPreferences.discordAppId.trim().trim('"', '\'')
-        return if (raw.length >= 15) raw else AerixDiscordApp.DEFAULT_APPLICATION_ID
+        return if (raw.length >= 15) raw else FahimNodesDiscordApp.DEFAULT_APPLICATION_ID
     }
 
     fun asLong(context: Context?): Long? {
