@@ -1,5 +1,5 @@
 /*
- * Aerix Launcher UI layer for PojavLauncher.
+ * FN LAUNCHER UI layer for PojavLauncher.
  * Settings card + live interactive preview for Discord Rich Presence.
  *
  * This program is free software: you can redistribute it and/or modify
@@ -76,7 +76,7 @@ import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
 /**
  * "Discord Rich Presence" settings group:
  * 1. Master Rich Presence toggle (clears on exit).
- * 2. Mode toggle between **Hybrid Official Minecraft Game Profile in-game** and **Aerix Launcher
+ * 2. Mode toggle between **Hybrid Official Minecraft Game Profile in-game** and **FN LAUNCHER
  *    Card everywhere**.
  * 3. Toggle for **Cover Art, Clickable Info Links & Profile Action Buttons**.
  * 4. Live Discord profile card preview + optional custom Application ID override.
@@ -111,7 +111,7 @@ fun DiscordPresenceSettingsCard() {
         MiraiSwitchSettingsCard(
             position = CardPosition.Top,
             title = "Discord Rich Presence",
-            summary = "Show what you are doing in Aerix Launcher on your Discord profile, " +
+            summary = "Show what you are doing in FN LAUNCHER on your Discord profile, " +
                 "staying visible for a few minutes after you leave the app and clearing when you close the game.",
             checked = enabled,
             onCheckedChange = { on ->
@@ -128,10 +128,10 @@ fun DiscordPresenceSettingsCard() {
         MiraiSwitchSettingsCard(
             position = CardPosition.Middle,
             title = "Official Minecraft Game Profile in-game",
-            summary = "Hybrid mode: shows the clickable Aerix Launcher card while in the launcher, " +
+            summary = "Hybrid mode: shows the clickable FN LAUNCHER card while in the launcher, " +
                 "and switches to Minecraft's verified Discord ID while playing so tapping your " +
-                "presence opens Minecraft's official full Game Profile sheet (\u201Cvia Aerix Launcher\u201D). " +
-                "Turn off to keep \u201CAerix Launcher\u201D as the card title everywhere.",
+                "presence opens Minecraft's official full Game Profile sheet (\u201Cvia FN LAUNCHER\u201D). " +
+                "Turn off to keep \u201CFN LAUNCHER\u201D as the card title everywhere.",
             checked = gameProfileMode,
             enabled = enabled,
             onCheckedChange = { on ->
@@ -145,8 +145,8 @@ fun DiscordPresenceSettingsCard() {
             position = CardPosition.Middle,
             title = "Server & modpack art, clickable links & buttons",
             summary = "Show live server favicons & modpack logos, make headlines clickable " +
-                "(opening server status, modpacks & Aerix), and display \u201CAbout Aerix Launcher\u201D " +
-                "+ \u201CJoin Aerix Discord\u201D buttons on your profile card.",
+                "(opening server status, modpacks & Aerix), and display \u201CAbout FN LAUNCHER\u201D " +
+                "+ \u201CJoin FahimNodes Discord\u201D buttons on your profile card.",
             checked = clickableLinks,
             enabled = enabled,
             onCheckedChange = { on ->
@@ -174,9 +174,9 @@ fun DiscordPresenceSettingsCard() {
         MiraiTextInputSettingsCard(
             value = appId,
             title = "Discord application ID",
-            summary = "Already set to the Aerix Launcher application, so nothing has to be done here. " +
+            summary = "Already set to the FN LAUNCHER application, so nothing has to be done here. " +
                 "Fill this in only to publish under a custom Discord application ID.",
-            label = "Built in: 1563812135744839771 — override if you know why",
+            label = "Built in: 1580982904299847702 — override if you know why",
             position = CardPosition.Bottom,
             onValueChange = { raw ->
                 val clean = raw.filter { it.isDigit() }.take(20)
@@ -200,14 +200,14 @@ private fun DiscordRichPresenceLivePreview(
     val accent = AerixThemeManager.currentAccent()
     val usingOfficialMcProfile = previewInGame && gameProfileMode
 
-    val cardHeader = if (usingOfficialMcProfile) "Playing a game" else "Playing Aerix Launcher"
+    val cardHeader = if (usingOfficialMcProfile) "Playing a game" else "Playing FN LAUNCHER"
     val titleLine = when {
         usingOfficialMcProfile -> "Minecraft"
         previewInGame -> "Playing on Hypixel · Mx Boost"
         else -> "In the launcher"
     }
     val detailsLine = when {
-        usingOfficialMcProfile -> "Playing on Hypixel · Mx Boost · via Aerix Launcher"
+        usingOfficialMcProfile -> "Playing on Hypixel · Mx Boost · via FN LAUNCHER"
         previewInGame -> "mc.hypixel.net · Fabric 1.21.1 · 48 mods"
         else -> "Browsing the dashboard"
     }
@@ -395,12 +395,12 @@ private fun DiscordRichPresenceLivePreview(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         DiscordActionButtonPreview(
-                            label = "About Aerix Launcher",
+                            label = "About FN LAUNCHER",
                             modifier = Modifier.weight(1f),
                             onClick = onOpenWebsite
                         )
                         DiscordActionButtonPreview(
-                            label = "Join Aerix Discord",
+                            label = "Join FahimNodes Discord",
                             modifier = Modifier.weight(1f),
                             onClick = onOpenDiscord
                         )
@@ -412,7 +412,7 @@ private fun DiscordRichPresenceLivePreview(
         Text(
             text = if (usingOfficialMcProfile) {
                 "Tip: In Official Minecraft mode, friends tapping the game card open Minecraft's native " +
-                    "Discord Game Profile sheet, while tapping the text/buttons opens Aerix Launcher's website & Discord."
+                    "Discord Game Profile sheet, while tapping the text/buttons opens FN LAUNCHER's website & Discord."
             } else {
                 "Note: Discord shows Rich Presence action buttons to friends and server members viewing your " +
                     "profile (tap any link or button above to test where it opens)."
