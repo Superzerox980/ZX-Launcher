@@ -333,7 +333,7 @@ object AerixModpackInstaller {
             progressFraction = 0.75f
             // The key is a generated string resource, the same one the search screen hands over.
             val api = CommonApi(context.getString(net.kdt.pojavlaunch.R.string.curseforge_api_key))
-            val instance = api.installLocalModpack(pack.id, archive, pack.iconUrl)
+            val instance = api.installLocalModpack(pack.id, pack.name, archive, pack.iconUrl)
             if (instance == null) {
                 archive.delete()
                 throw IOException("The pack could not be installed on this device.")
