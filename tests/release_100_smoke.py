@@ -16,7 +16,7 @@ def check(ok, message):
     if not ok: errors.append(message)
 
 check("versionName=1.0.0" in version, "version.properties must be 1.0.0")
-check('applicationId "top.fnlaunchr.file"' in gradle, "release applicationId must be top.fnlaunchr.file")
+check('applicationId "file.fnlaunchr.top"' in gradle, "release applicationId must be file.fnlaunchr.top")
 check("applicationIdSuffix '.debug'" in gradle, "debug must be a separate app ID")
 check("versionCode AERIX_VERSION_CODE" in gradle, "versionCode must derive from version.properties")
 check("FN-LAUNCHER-$plain" in policy and "FN-LAUNCHER-$VERSION" in workflow,
@@ -24,7 +24,7 @@ check("FN-LAUNCHER-$plain" in policy and "FN-LAUNCHER-$VERSION" in workflow,
 check("/rtxfahim/FN-Launcher/releases/download/" in policy, "updater must trust FN LAUNCHER release assets")
 check("api.github.com/repos/rtxfahim/FN-Launcher/releases/latest" in updater,
       "updater must read the FN LAUNCHER repository")
-check("top.fnlaunchr.file" in updater, "updater must validate the new package ID")
+check("file.fnlaunchr.top" in updater, "updater must validate the new package ID")
 check("# RELEASE_MARK=1.0.0" in workflow, "release marker must be 1.0.0")
 check('"fahimnodes-branding"' in workflow, "release workflow must trigger on the current branch")
 check("assembleFullRelease" in workflow and "assembleNoruntimeRelease" in workflow,
