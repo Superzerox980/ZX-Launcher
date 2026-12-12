@@ -30,7 +30,8 @@ assert "R.raw.fn_loading_intro" in intro, "The bundled FN video must be the intr
 assert "R.raw.aerix_intro" not in intro, "The old Aerix intro must not be used"
 assert "prepareAsync()" in intro
 assert "MEDIA_INFO_VIDEO_RENDERING_START" in intro
-assert "R.drawable.fn_app_logo" in intro, "The FN app logo must cover the screen until the first video frame"
+assert "R.drawable.fn_app_logo" not in intro, "The intro must not show a logo before the video"
+assert "visibility = View.GONE" in intro, "The video must be the only splash visual"
 assert "AerixIntroState" in intro
 
 screen = (JAVA / "aerix/ui/AerixLauncherScreen.kt").read_text()
