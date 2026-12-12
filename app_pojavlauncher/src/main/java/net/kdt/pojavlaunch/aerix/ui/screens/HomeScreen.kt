@@ -538,12 +538,25 @@ private fun HomeCharacterStage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(stageGap)
     ) {
-        Image(
-            painter = painterResource(R.drawable.fn_home_logo),
-            contentDescription = "FN LAUNCHER",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.size(38.dp).align(Alignment.Start).padding(start = stagePadding)
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = stagePadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Image(
+                painter = painterResource(R.drawable.fn_home_logo),
+                contentDescription = "FN LAUNCHER",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(34.dp)
+            )
+            Text(
+                "FN LAUNCHER",
+                color = Color.White,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.5.sp
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = stagePadding, vertical = AerixSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
