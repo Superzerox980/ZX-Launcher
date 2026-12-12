@@ -44,7 +44,7 @@ jobs:
       - name: Verify generated site has only public release downloads
         run: |
           set -euo pipefail
-          python3 tools/build_site.py
+          python3 tools/build_site.py --check
           git diff --exit-code docs/
           python3 - <<'PY'
           import re
