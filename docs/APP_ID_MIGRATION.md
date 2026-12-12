@@ -3,22 +3,22 @@
 The first FN LAUNCHER release uses this Android application ID:
 
 ```
-top.fnlaunchr.file
+file.fnlaunchr.top
 ```
 
 The debug/testing build is a separate package:
 
 ```
-top.fnlaunchr.file.debug
+file.fnlaunchr.top.debug
 ```
 
 Android uses the application ID for the app-private data directory. On a typical Android installation, the release app's private directory is:
 
 ```
-/data/user/0/top.fnlaunchr.file
+/data/user/0/file.fnlaunchr.top
 ```
 
-The external app-specific directory also includes `top.fnlaunchr.file` under Android's `Android/data` tree. The internal source namespace `net.kdt.pojavlaunch` remains for existing Java/Kotlin modules and does not control the installed package or data directory.
+The external app-specific directory also includes `file.fnlaunchr.top` under Android's `Android/data` tree. The internal source namespace `net.kdt.pojavlaunch` remains for existing Java/Kotlin modules and does not control the installed package or data directory.
 
 ## Existing installations
 
