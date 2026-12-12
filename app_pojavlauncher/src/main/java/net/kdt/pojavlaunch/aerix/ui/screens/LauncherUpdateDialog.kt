@@ -75,7 +75,7 @@ internal fun LauncherUpdateDialog(activity: FragmentActivity, automatic: Boolean
     val heading = when (phase) {
         LauncherUpdatePhase.CHECKING -> "Checking for updates"
         LauncherUpdatePhase.CURRENT -> "No update available"
-        LauncherUpdatePhase.AVAILABLE -> "A new Aerix is ready"
+        LauncherUpdatePhase.AVAILABLE -> "A new FN LAUNCHER version is ready"
         LauncherUpdatePhase.DOWNLOADING -> "Downloading update"
         LauncherUpdatePhase.READY -> "Ready to install"
         LauncherUpdatePhase.ERROR -> "Couldn't complete the update"
