@@ -102,11 +102,9 @@ class AerixIntroController(
         }
 
         textureView = TextureView(activity)
-        coverView = android.widget.ImageView(activity).apply {
-            setBackgroundColor(Color.BLACK)
-            setImageResource(R.drawable.fn_app_logo)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            setPadding(36, 36, 36, 36)
+        // No logo or poster before playback: the intro shows only the bundled video.
+        coverView = View(activity).apply {
+            visibility = View.GONE
         }
         touchBlocker = View(activity).apply {
             isClickable = true
