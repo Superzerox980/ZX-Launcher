@@ -64,6 +64,10 @@ The Android project uses Gradle and JDK 21. Builds and release checks are run th
 
 ## Open-source licenses and attribution
 
-FN LAUNCHER is built on existing open-source software and must retain the licenses and notices required by those projects. The launcher core includes PojavLauncher/MojoLauncher components, and the interface foundation includes Zalith Launcher 2 components. Their respective names, contributors, copyright notices and license files are preserved as third-party attribution; they are not FN LAUNCHER branding.
+FN LAUNCHER is a **remake and customized fork based on [Aerix Launcher](https://github.com/entitybrian69-bit/Aerix-launcher)**. This project was not written from scratch. The FahimNodes team has continued development on top of Aerix Launcher's existing source code, adding our own FN LAUNCHER branding, interface changes, features and integrations.
 
-This repository is distributed under the GNU General Public License v3.0. See [LICENSE](LICENSE) and the source-project notices for full terms.
+We openly acknowledge the original Aerix Launcher project and its authors/contributors. We do not claim ownership of their original work. FN-specific changes are our additions; the underlying source code and third-party components remain subject to their respective authors' copyrights and license terms.
+
+The project also contains or builds on components from PojavLauncher/MojoLauncher and Zalith Launcher 2, along with other open-source projects. We aim to preserve the original project names, required copyright notices, license files and attributions. If you notice a missing credit or have a question about attribution or licensing, please contact us through [GitHub Issues](https://github.com/rtxfahim/FN-Launcher/issues); we are open to reviewing and correcting it.
+
+The top-level [LICENSE](LICENSE) file is the **GNU Lesser General Public License v3.0 (LGPL-3.0)**. Individual upstream components may have their own license terms, which must also be followed. Please review the relevant license and notice files for the component you use.
