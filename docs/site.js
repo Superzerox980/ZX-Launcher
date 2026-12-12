@@ -16,7 +16,7 @@
 (function () {
   'use strict';
 
-  var REPO = 'rtxfahim/FN LAUNCHER-launcher';
+  var REPO = 'rtxfahim/FN-Launcher';
   var LATEST_API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   var API = 'https://api.github.com/repos/' + REPO + '/releases?per_page=15';
 
