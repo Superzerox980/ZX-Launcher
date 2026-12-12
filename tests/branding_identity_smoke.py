@@ -6,19 +6,19 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app_pojavlauncher"
 RES = APP / "src/main/res"
-ACTIVE = {"top.fnlaunchr.file", "top.fnlaunchr.file.debug", "top.fnlaunchr.file.pub"}
+ACTIVE = {"file.fnlaunchr.top", "file.fnlaunchr.top.debug", "file.fnlaunchr.top.pub"}
 LEGACY = {"net.al.aerixlauncher", "net.al.aerixlauncher.debug", "net.al.aerixlauncher.pub",
           "net.kdt.pojavlaunch", "net.kdt.pojavlaunch.debug", "net.kdt.pojavlaunch.pub"}
 
 class BrandingIdentitySmoke(unittest.TestCase):
     def test_release_and_testing_application_ids(self):
         gradle = (APP / "build.gradle").read_text()
-        self.assertIn('applicationId "top.fnlaunchr.file"', gradle)
+        self.assertIn('applicationId "file.fnlaunchr.top"', gradle)
         self.assertNotIn('applicationId "net.al.aerixlauncher"', gradle)
         self.assertIn("applicationIdSuffix '.debug'", gradle)
         for package in ACTIVE:
             self.assertIn("'application_package', '" + package + "'", gradle)
-        self.assertIn("'storageProviderAuthorities', 'top.fnlaunchr.file.scoped.gamefolder'", gradle)
+        self.assertIn("'storageProviderAuthorities', 'file.fnlaunchr.top.scoped.gamefolder'", gradle)
         self.assertIn("namespace 'net.kdt.pojavlaunch'", gradle)
         self.assertIn("versionName=1.0.0", (ROOT / "version.properties").read_text())
 
