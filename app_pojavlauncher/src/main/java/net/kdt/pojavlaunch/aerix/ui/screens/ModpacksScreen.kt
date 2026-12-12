@@ -218,7 +218,7 @@ internal fun ModpacksScreen(navigate: (LauncherSection) -> Unit) {
                         Box {
                             Button(
                                 onClick = { showVersionMenu = true },
-                                enabled = info.gameVersions.size > 1,
+                                enabled = info.gameVersions.isNotEmpty(),
                                 colors = ButtonDefaults.buttonColors(containerColor = AerixSurface.panelRaised),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                             ) {
