@@ -290,6 +290,10 @@ private fun ClassicHomeDashboard(
  * The wallpaper is intentionally not painted here: AerixBackground behind the launcher
  * owns the selected/default wallpaper, so the Home page always uses that same background.
  */
+/**
+ * Clean FN LAUNCHER Home. AerixBackground behind the app owns the saved/default wallpaper.
+ * Destination buttons are below the hero and reached by scrolling, leaving the play screen uncluttered.
+ */
 @Composable
 private fun FahimNodesHomeDashboard(
     selected: AerixInstance?,
@@ -298,120 +302,103 @@ private fun FahimNodesHomeDashboard(
     navigate: (LauncherSection) -> Unit
 ) {
     val accent = AerixThemeManager.currentAccent()
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Single brand header: do not repeat the FN mark in the navigation rail.
-        Row(
-            modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val heroHeight = (maxHeight - 112.dp).coerceAtLeast(420.dp)
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Image(
-                painter = painterResource(R.drawable.fn_home_logo),
-                contentDescription = "FN LAUNCHER logo",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(39.dp)
-            )
-            Text(
-                "FN LAUNCHER",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = 0.2.sp
-            )
-        }
-
-        Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            HomeLeftNavigation(
-                selectedSection = LauncherSection.HOME,
-                accent = accent,
-                onNavigate = navigate
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().height(58.dp).padding(horizontal = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.fn_home_logo),
+                    contentDescription = "FN LAUNCHER",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(36.dp)
+                )
+                Text("FN LAUNCHER", color = Color.White, fontSize = 19.sp,
+                    fontWeight = FontWeight.ExtraBold, letterSpacing = 0.2.sp)
+                Spacer(Modifier.weight(1f))
+                HomeTopAction("SETTINGS", R.drawable.aerix_ic_settings_filled, accent) {
+                    navigate(LauncherSection.SETTINGS)
+                }
+                HomeTopAction("ADD ACCOUNT", R.drawable.aerix_ic_person_outlined, accent, actions.accounts)
+                HomeTopAction("DISCORD", R.drawable.aerix_ic_link, accent, actions.discord)
+            }
             FnHomeHero(
                 selected = selected,
                 instances = instances,
                 accent = accent,
                 actions = actions,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(start = 8.dp, end = 12.dp, bottom = 10.dp)
+                modifier = Modifier.fillMaxWidth().height(heroHeight)
+                    .padding(horizontal = 14.dp, vertical = 3.dp)
             )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("QUICK ACCESS", color = Color.White.copy(alpha = 0.90f),
+                    fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HomeQuickAction("PROFILES", R.drawable.aerix_ic_photo_library_outlined, accent, Modifier.weight(1f)) { actions.library() }
+                    HomeQuickAction("PARTNERS", R.drawable.aerix_ic_group_outlined, accent, Modifier.weight(1f)) { navigate(LauncherSection.SERVERS) }
+                    HomeQuickAction("MODPACKS", R.drawable.aerix_ic_package_2_outlined, accent, Modifier.weight(1f)) { navigate(LauncherSection.MODPACKS) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    HomeQuickAction("MY MUSIC", R.drawable.aerix_ic_music_note, accent, Modifier.weight(1f)) { actions.music() }
+                    HomeQuickAction("DISCOVER", R.drawable.aerix_ic_search, accent, Modifier.weight(1f)) { actions.explore() }
+                    HomeQuickAction("FILES", R.drawable.aerix_ic_folder_outlined, accent, Modifier.weight(1f)) { actions.fileManager() }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun HomeLeftNavigation(
-    selectedSection: LauncherSection,
-    accent: Color,
-    onNavigate: (LauncherSection) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .width(82.dp)
-            .fillMaxHeight()
-            .background(Color.Black.copy(alpha = 0.34f))
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+private fun HomeTopAction(title: String, icon: Int, accent: Color, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.height(38.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(10.dp),
+        color = Color.Black.copy(alpha = 0.30f),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.15f))
     ) {
-        HomeRailItem(
-            "PLAY", R.drawable.ic_px_gamepad,
-            selectedSection == LauncherSection.HOME, accent
-        ) { onNavigate(LauncherSection.HOME) }
-        HomeRailItem(
-            "PROFILES", R.drawable.aerix_ic_photo_library_outlined,
-            selectedSection == LauncherSection.LIBRARY || selectedSection == LauncherSection.INSTANCE_SELECTOR,
-            accent
-        ) { onNavigate(LauncherSection.LIBRARY) }
-        HomeRailItem(
-            "PARTNERS", R.drawable.aerix_ic_group_outlined,
-            selectedSection == LauncherSection.SERVERS, accent
-        ) { onNavigate(LauncherSection.SERVERS) }
-        HomeRailItem(
-            "STORE", R.drawable.aerix_ic_public,
-            selectedSection == LauncherSection.OTHER_RELEASES, accent
-        ) { onNavigate(LauncherSection.OTHER_RELEASES) }
-        Spacer(Modifier.weight(1f))
-        HomeRailItem(
-            "SETTINGS", R.drawable.aerix_ic_settings_filled,
-            selectedSection == LauncherSection.SETTINGS, accent
-        ) { onNavigate(LauncherSection.SETTINGS) }
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(painter = painterResource(icon), contentDescription = null,
+                tint = accent, modifier = Modifier.size(16.dp))
+            Text(title, color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
     }
 }
 
 @Composable
-private fun HomeRailItem(
-    label: String,
-    iconRes: Int,
-    selected: Boolean,
+private fun HomeQuickAction(
+    title: String,
+    icon: Int,
     accent: Color,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(68.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) Color.White.copy(alpha = 0.10f) else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+    Surface(
+        modifier = modifier.height(62.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Black.copy(alpha = 0.28f),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
     ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = label,
-            tint = if (selected) accent else Color.White.copy(alpha = 0.92f),
-            modifier = Modifier.size(23.dp)
-        )
-        Text(
-            label,
-            color = if (selected) accent else Color.White.copy(alpha = 0.88f),
-            fontSize = 9.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1
-        )
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center) {
+            Icon(painter = painterResource(icon), contentDescription = null,
+                tint = accent, modifier = Modifier.size(19.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(title, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
     }
 }
 
@@ -428,176 +415,110 @@ private fun FnHomeHero(
     val versionLabel = remember(selected) {
         selected?.let { instanceVersionLabel(it.versionId, "Vanilla") } ?: "Choose a Minecraft profile"
     }
-
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(17.dp),
         color = Color.Transparent,
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.17f))
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 15.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 15.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) {
             Surface(
                 modifier = Modifier.clickable(onClick = actions.accounts),
                 shape = RoundedCornerShape(9.dp),
-                color = Color.Black.copy(alpha = 0.44f),
+                color = Color.Black.copy(alpha = 0.42f),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
             ) {
-                Text(
-                    account?.username ?: "ADD YOUR MINECRAFT ACCOUNT",
-                    color = Color.White,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 17.dp, vertical = 8.dp)
-                )
+                Text(account?.username ?: "ADD YOUR MINECRAFT ACCOUNT",
+                    color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 15.dp, vertical = 7.dp))
             }
-
-            Box(
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds(), contentAlignment = Alignment.Center) {
                 AerixSkinPreview3D(
                     account = account,
                     azimuth = 0,
-                    interactionEnabled = false,
+                    interactionEnabled = true,
                     useClientCape = true,
                     showOfficialCape = true,
                     animationName = "NewIdle",
                     cameraDistance = 24,
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 0.dp)
+                    modifier = Modifier.fillMaxSize()
                 )
             }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(0.76f).widthIn(max = 470.dp).height(66.dp),
-                    horizontalArrangement = Arrangement.spacedBy(0.dp)
-                ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth(0.62f).widthIn(max = 430.dp).height(56.dp)) {
                     Surface(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
-                        shape = RoundedCornerShape(topStart = 13.dp, bottomStart = 13.dp),
-                        color = accent,
-                        contentColor = AerixSurface.onAccent,
+                        shape = RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp),
+                        color = accent, contentColor = AerixSurface.onAccent,
                         onClick = if (selected != null) actions.play else actions.instanceSelector
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                        Column(Modifier.fillMaxSize().padding(horizontal = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                "LAUNCH GAME",
-                                color = AerixSurface.onAccent,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Text(
-                                versionLabel,
-                                color = AerixSurface.onAccent.copy(alpha = 0.88f),
-                                fontSize = 10.sp,
-                                maxLines = 1
-                            )
+                            verticalArrangement = Arrangement.Center) {
+                            Text("LAUNCH GAME", color = AerixSurface.onAccent,
+                                fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(versionLabel, color = AerixSurface.onAccent.copy(alpha = 0.88f),
+                                fontSize = 9.sp, maxLines = 1)
                         }
                     }
                     Box {
                         Surface(
-                            modifier = Modifier.width(58.dp).fillMaxHeight(),
-                            shape = RoundedCornerShape(topEnd = 13.dp, bottomEnd = 13.dp),
+                            modifier = Modifier.width(42.dp).fillMaxHeight(),
+                            shape = RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp),
                             color = accent.copy(alpha = 0.82f),
-                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
                             onClick = { showProfileMenu = true }
                         ) {
                             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("⌄", color = AerixSurface.onAccent, fontSize = 22.sp)
+                                Text("⌄", color = AerixSurface.onAccent, fontSize = 19.sp)
                             }
                         }
-                        DropdownMenu(
-                            expanded = showProfileMenu,
-                            onDismissRequest = { showProfileMenu = false }
-                        ) {
+                        DropdownMenu(expanded = showProfileMenu, onDismissRequest = { showProfileMenu = false }) {
                             instances.forEach { instance ->
-                                DropdownMenuItem(
-                                    text = { Text(instance.name, maxLines = 1) },
-                                    onClick = {
-                                        actions.select(instance)
-                                        showProfileMenu = false
-                                    }
-                                )
-                            }
-                            DropdownMenuItem(
-                                text = { Text("+ Add a Profile") },
-                                onClick = {
+                                DropdownMenuItem(text = { Text(instance.name, maxLines = 1) }, onClick = {
+                                    actions.select(instance)
                                     showProfileMenu = false
-                                    actions.create()
-                                }
-                            )
+                                })
+                            }
+                            DropdownMenuItem(text = { Text("+ Add a Profile") }, onClick = {
+                                showProfileMenu = false
+                                actions.create()
+                            })
                         }
                     }
                 }
             }
-
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
+            Spacer(Modifier.height(9.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 repeat(3) { index ->
                     val profile = instances.getOrNull(index)
                     val isSelected = profile != null && profile == selected
                     Surface(
-                        modifier = Modifier.weight(1f).height(66.dp),
-                        shape = RoundedCornerShape(11.dp),
-                        color = Color.Black.copy(alpha = 0.42f),
-                        border = BorderStroke(
-                            if (isSelected) 1.5.dp else 1.dp,
-                            if (isSelected) accent else Color.White.copy(alpha = 0.16f)
-                        ),
-                        onClick = {
-                            if (profile != null) actions.select(profile) else actions.create()
-                        }
+                        modifier = Modifier.weight(1f).height(58.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color.Black.copy(alpha = 0.36f),
+                        border = BorderStroke(if (isSelected) 1.5.dp else 1.dp,
+                            if (isSelected) accent else Color.White.copy(alpha = 0.15f)),
+                        onClick = { if (profile != null) actions.select(profile) else actions.create() }
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                        Row(Modifier.fillMaxSize().padding(horizontal = 9.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
+                            horizontalArrangement = Arrangement.Center) {
                             if (profile == null) {
-                                Icon(
-                                    painter = painterResource(R.drawable.aerix_ic_add),
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(19.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    "Add a Profile",
-                                    color = Color.White,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1
-                                )
+                                Icon(painter = painterResource(R.drawable.aerix_ic_add), contentDescription = null,
+                                    tint = Color.White, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Text("Add a Profile", color = Color.White, fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold, maxLines = 1)
                             } else {
-                                AerixImageWell(
-                                    image = profile.icon,
+                                AerixImageWell(image = profile.icon,
                                     fallback = R.drawable.aerix_ic_videogame_asset_outlined,
-                                    size = 30.dp,
-                                    radius = AerixRadii.controlSmall
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    profile.name,
-                                    color = Color.White,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
+                                    size = 27.dp, radius = AerixRadii.controlSmall)
+                                Spacer(Modifier.width(7.dp))
+                                Text(profile.name, color = Color.White, fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
