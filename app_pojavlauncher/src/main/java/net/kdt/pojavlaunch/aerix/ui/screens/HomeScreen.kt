@@ -734,7 +734,7 @@ private fun FnHomeHero(
                                 horizontalArrangement = Arrangement.Center
                             ) {
                                 if (profile == null) {
-                                    Icon(R.drawable.aerix_ic_add.let { painterResource(it) }, contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp))
+                                    Icon(painter = painterResource(R.drawable.aerix_ic_add), contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(6.dp))
                                     Text("Add a Profile", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                 } else {
