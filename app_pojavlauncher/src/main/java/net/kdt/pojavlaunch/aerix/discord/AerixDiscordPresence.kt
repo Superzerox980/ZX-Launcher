@@ -1459,7 +1459,7 @@ object AerixDiscordPresence {
         }
 
         val assets = JSONObject()
-        val validServerIcon = activeServerIconUrl?.takeIf { clickable && inGameMode && isValidHttpAssetUrl(it) }
+        val validServerIcon = activeServerIconUrl?.takeIf { inGameMode && isValidHttpAssetUrl(it) }
         val stackCaption = listOfNotNull(
             activeModpackName?.let { "Modpack: $it" },
             listOfNotNull(activeLoaderName, activeMcVersion).joinToString(" ").takeIf { it.isNotBlank() },
@@ -1664,7 +1664,7 @@ object AerixDiscordPresence {
 
 /**
  * The Discord application the presence is published under, registered once for the project as
- * "Aerix Launcher" (Developer Portal → New Application). Its name is the title on the card, so it
+ * "FN LAUNCHER" (Discord Developer Portal → Application). Its name is the title on the card, so it
  * has to be this application and not a per-user one: every install shows the same card with no
  * setup. A user can still override it in Settings → Launcher; blank means "use this".
  */
@@ -1677,18 +1677,14 @@ object FahimNodesDiscordApp {
  * public key) is rejected before it can reach Discord, which would otherwise drop the connection.
  */
 object DiscordAppId {
-    fun hasCustomOverride(): Boolean =
-        AerixPreferences.discordAppId.trim().trim('"', '\'').length >= 15
+    /** This build routes across its three fixed FahimNodes Discord applications automatically. */
+    fun hasCustomOverride(): Boolean = false
 
-    /** The override from settings, or the application id this build ships with. */
-    fun effective(): String {
-        val raw = AerixPreferences.discordAppId.trim().trim('"', '\'')
-        return if (raw.length >= 15) raw else FahimNodesDiscordApp.DEFAULT_APPLICATION_ID
-    }
+    /** The FN LAUNCHER application used when the launcher itself is open. */
+    fun effective(): String = FahimNodesDiscordApp.DEFAULT_APPLICATION_ID
 
     fun asLong(context: Context?): Long? {
-        val raw = effective()
-        val id = raw.toLongOrNull() ?: return null
+        val id = effective().toLongOrNull() ?: return null
         return id.takeIf { it > 0 }
     }
 }
