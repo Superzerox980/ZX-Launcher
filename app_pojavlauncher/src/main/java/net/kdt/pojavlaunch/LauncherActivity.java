@@ -226,6 +226,12 @@ public class LauncherActivity extends BaseActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleSocialSignIn(intent);
+        if (isLauncherIconLaunch(intent) || intent.getBooleanExtra(EXTRA_PLAY_INTRO, false)) {
+            showFnIntroSplash();
+            intent.removeExtra(EXTRA_PLAY_INTRO);
+            intent.removeCategory(Intent.CATEGORY_LAUNCHER);
+            setIntent(intent);
+        }
     }
 
     @Override
@@ -263,13 +269,7 @@ public class LauncherActivity extends BaseActivity {
         boolean playIntro = shouldPlayIntroOnLaunch(savedInstanceState, getIntent());
         if (getIntent() != null) getIntent().removeExtra(EXTRA_PLAY_INTRO);
         if (playIntro) {
-            android.view.ViewGroup contentRoot = findViewById(android.R.id.content);
-            View mainContent = contentRoot != null && contentRoot.getChildCount() > 0
-                    ? contentRoot.getChildAt(0) : contentRoot;
-            if (mainContent != null) {
-                mIntroController = new net.kdt.pojavlaunch.aerix.ui.AerixIntroController(
-                        this, mainContent, () -> { mIntroController = null; return kotlin.Unit.INSTANCE; });
-            }
+            showFnIntroSplash();
         }
         MoJsonDownloader.prepareSubstitutionMap(getAssets());
 
@@ -416,13 +416,30 @@ public class LauncherActivity extends BaseActivity {
         InstanceInstaller.postInstallCheck(this);
     }
 
-    private static boolean shouldPlayIntroOnLaunch(Bundle savedInstanceState, Intent intent) {
-        // Every tap on the app icon starts the bundled FN video, even when Android restores a task.
-        boolean launchedFromAppIcon = intent != null
+    private void showFnIntroSplash() {
+        if (mIntroController != null) {
+            mIntroController.onDestroy();
+            mIntroController = null;
+        }
+        android.view.ViewGroup contentRoot = findViewById(android.R.id.content);
+        View mainContent = contentRoot != null && contentRoot.getChildCount() > 0
+                ? contentRoot.getChildAt(0) : contentRoot;
+        if (mainContent != null) {
+            mIntroController = new net.kdt.pojavlaunch.aerix.ui.AerixIntroController(
+                    this, mainContent, () -> { mIntroController = null; return kotlin.Unit.INSTANCE; });
+        }
+    }
+
+    private static boolean isLauncherIconLaunch(Intent intent) {
+        return intent != null
                 && Intent.ACTION_MAIN.equals(intent.getAction())
                 && intent.hasCategory(Intent.CATEGORY_LAUNCHER);
-        return launchedFromAppIcon
-                || savedInstanceState == null
+    }
+
+    private static boolean shouldPlayIntroOnLaunch(Bundle savedInstanceState, Intent intent) {
+        // The bundled intro plays on every app-icon launch and on first fresh Activity creation.
+        return savedInstanceState == null
+                || isLauncherIconLaunch(intent)
                 || (intent != null && intent.getBooleanExtra(EXTRA_PLAY_INTRO, false));
     }
 
