@@ -34,6 +34,9 @@ assert "R.drawable.fn_app_logo" not in intro, "The intro must not show a logo be
 assert "visibility = View.GONE" in intro, "The video must be the only splash visual"
 assert "AerixIntroState" in intro
 
+splash_theme = (ROOT / "app_pojavlauncher/src/main/res/values/aerix_themes.xml").read_text()
+assert 'android:windowSplashScreenAnimatedIcon">@drawable/aerix_splash' in splash_theme, "Android system splash must not show the app icon"
+
 screen = (JAVA / "aerix/ui/AerixLauncherScreen.kt").read_text()
 assert "AerixIntroState.active" in screen
 bg = (JAVA / "aerix/components/AerixBackground.kt").read_text()
