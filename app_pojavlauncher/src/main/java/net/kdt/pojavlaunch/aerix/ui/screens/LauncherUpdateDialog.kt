@@ -197,7 +197,7 @@ internal fun LauncherUpdateDialog(activity: FragmentActivity, automatic: Boolean
                         }
                         LauncherUpdatePhase.READY -> {
                             Text("${release?.tag} downloaded and verified", color = accent, fontWeight = FontWeight.SemiBold)
-                            Text("Tap Install to open Android's confirmation. If asked, allow Aerix to install app updates.")
+                            Text("Tap Install to open Android's confirmation. If asked, allow FN LAUNCHER to install app updates.")
                         }
                         LauncherUpdatePhase.ERROR -> Text(updater.error, color = AerixSurface.danger)
                     }
