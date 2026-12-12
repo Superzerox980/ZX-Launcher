@@ -157,26 +157,29 @@ internal object GameDiscordPresenceMonitor {
             AerixModpackCatalog.packs.firstOrNull { it.id.equals(id, ignoreCase = true) }
         }
 
+        val isFastClientInstance =
+            !instance?.fastClientVersion.isNullOrBlank() ||
+                instance?.modpackSource.equals("fastclient", ignoreCase = true) ||
+                instance?.name.equals("Fast Client", ignoreCase = true)
+
         val modpackName = when {
+            isFastClientInstance -> "Fast Client"
             catalogPack != null -> catalogPack.name
             aerixPackId != null -> instance.name?.takeIf { it.isNotBlank() }
                 ?: aerixPackId.replace('-', ' ').replaceFirstChar { it.uppercase() }
-            !instance?.fastClientVersion.isNullOrBlank() -> "Fast Client"
             instance?.modpackSource.equals("modrinth", ignoreCase = true) ||
                 instance?.modpackSource.equals("curseforge", ignoreCase = true) ||
                 instance?.modpackSource.equals("aerix", ignoreCase = true) ||
                 !instance?.modpackIconUrl.isNullOrBlank() -> instance?.name?.takeIf { it.isNotBlank() }
-            instance?.isAerixClient == true -> "Aerix Client"
+            instance?.isAerixClient == true -> "FN Client"
             else -> null
         }
 
         val modpackIconUrl = when {
+            isFastClientInstance -> AerixDiscordPresence.FAST_CLIENT_LOGO_URL
             !instance?.modpackIconUrl.isNullOrBlank() -> instance?.modpackIconUrl
             catalogPack != null -> catalogPack.iconUrls.firstOrNull { it.startsWith("http") }
-            aerixPackId != null ->
-                "https://raw.githubusercontent.com/entitybrian69-bit/Aerix-launcher/v3_openjdk/modpacks/icons/$aerixPackId.png"
-            !instance?.fastClientVersion.isNullOrBlank() ->
-                AerixDiscordPresence.FAST_CLIENT_LOGO_URL
+            aerixPackId != null -> AerixDiscordPresence.FN_LOGO_URL
             instance?.isAerixClient == true -> AerixDiscordPresence.FN_LOGO_URL
             else -> null
         }
