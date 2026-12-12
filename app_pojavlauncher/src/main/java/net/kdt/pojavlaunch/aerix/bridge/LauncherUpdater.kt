@@ -82,8 +82,8 @@ internal object LauncherUpdater {
                     phase = if (result != null && result.version > installed) LauncherUpdatePhase.AVAILABLE else LauncherUpdatePhase.CURRENT
                     // "Up to date" and "this build is not the release channel" look identical from
                     // the outside, and the second one is not an update problem at all: a Nightly (or
-                    // any debug-flavoured build) ships under top.fnlaunchr.file.debug, while every
-                    // published APK is top.fnlaunchr.file, and Android will not install one over
+                    // any debug-flavoured build) ships under file.fnlaunchr.top.debug, while every
+                    // published APK is file.fnlaunchr.top, and Android will not install one over
                     // the other whatever the signature says. Saying so is the difference between a
                     // player installing the release and a player concluding updates are broken.
                     // A multi-signed install is why 2.4.4 exists, but it is no longer a warning:
@@ -374,7 +374,7 @@ internal object LauncherUpdater {
      *
      * The package name is the answer, not a flavour flag: nightly and debug both add
      * `.debug` to the applicationId, and that suffix is exactly what makes them a different app
-     * to Android. Every published release is `top.fnlaunchr.file`, so a testing build can never
+     * to Android. Every published release is `file.fnlaunchr.top`, so a testing build can never
      * be replaced by one, signature or no signature.
      */
     fun isTestChannel(): Boolean = BuildConfig.APPLICATION_ID.endsWith(".debug")
