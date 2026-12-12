@@ -263,20 +263,24 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
                 }
                 // Keep Home's utility shortcuts pinned to the launcher shell so they remain
                 // available while any destination from this rail is open.
-                AerixHomeUtilityRail(
-                    selectedSection = section,
-                    onNavigate = navigate,
-                    onQuickTools = { navigate(LauncherSection.QUICK_TOOLS) },
-                    onInstances = { navigate(LauncherSection.INSTANCE_SELECTOR) }
-                )
+                if (section != LauncherSection.HOME) {
+                    AerixHomeUtilityRail(
+                        selectedSection = section,
+                        onNavigate = navigate,
+                        onQuickTools = { navigate(LauncherSection.QUICK_TOOLS) },
+                        onInstances = { navigate(LauncherSection.INSTANCE_SELECTOR) }
+                    )
+                }
             }
 
-            FestivalTitleText(
-                festivals = festivals,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = AerixSpacing.xs, end = AerixSpacing.lg)
-            )
+            if (section != LauncherSection.HOME) {
+                FestivalTitleText(
+                    festivals = festivals,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = AerixSpacing.xs, end = AerixSpacing.lg)
+                )
+            }
 
             // Installs outlive the page that started them, so their two surfaces live here: the
             // panel with the progress bars, and the pill it collapses into when minimized.
