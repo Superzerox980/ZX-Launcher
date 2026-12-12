@@ -550,9 +550,8 @@ private fun HomeCharacterStage(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column {
-                Text(if (clean) "CHARACTER" else "YOUR CHARACTER", color = AerixSurface.textSecondary,
-                    fontSize = if (clean) 9.sp else 10.sp,
-                    fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
+                Text("YOUR CHARACTER", color = AerixSurface.textSecondary,
+                    fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.4.sp)
                 Text(account?.username ?: "Player", color = AerixSurface.textPrimary,
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
             }
