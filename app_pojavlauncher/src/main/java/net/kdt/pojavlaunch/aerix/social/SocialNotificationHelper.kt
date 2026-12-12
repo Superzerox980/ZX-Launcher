@@ -38,8 +38,8 @@ import kotlin.math.min
  * see WHO messaged them and can reply directly from the notification shade even when the app is closed.
  */
 object SocialNotificationHelper {
-    const val CHANNEL_MESSAGES = "aerix_social_messages"
-    const val CHANNEL_BG_SYNC = "aerix_social_bg_sync"
+    const val CHANNEL_MESSAGES = "fn_launcher_social_messages"
+    const val CHANNEL_BG_SYNC = "fn_launcher_social_bg_sync"
 
     const val NOTIFICATION_ID_BG_SERVICE = 74010
     private const val NOTIFICATION_BASE_CONVERSATION = 75000
@@ -69,6 +69,12 @@ object SocialNotificationHelper {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
 
+        // Remove legacy Aerix channel IDs so the old name cannot remain in Android notification settings.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm.deleteNotificationChannel("aerix_social_messages")
+            nm.deleteNotificationChannel("aerix_social_bg_sync")
+        }
+
         val msgChannel = NotificationChannel(
             CHANNEL_MESSAGES,
             "Socials Direct & Party Messages",
@@ -86,7 +92,7 @@ object SocialNotificationHelper {
             "Socials Background Listener",
             NotificationManager.IMPORTANCE_MIN
         ).apply {
-            description = "Keeps Aerix Socials connected for instant message alerts while closed"
+            description = "Keeps FN LAUNCHER Socials connected for instant message alerts while closed"
             setSound(null, null)
             enableVibration(false)
             setShowBadge(false)
@@ -123,7 +129,7 @@ object SocialNotificationHelper {
 
         return NotificationCompat.Builder(context, CHANNEL_BG_SYNC)
             .setSmallIcon(R.drawable.notif_icon)
-            .setContentTitle("Aerix Socials connected")
+            .setContentTitle("FN LAUNCHER Socials connected")
             .setContentText("Listening for friend & party messages")
             .setContentIntent(contentPi)
             .setPriority(NotificationCompat.PRIORITY_MIN)
@@ -375,7 +381,7 @@ object SocialNotificationHelper {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
             .setContentIntent(contentPendingIntent)
-            .setGroup("aerix_social_conversations")
+            .setGroup("fn_launcher_social_conversations")
             .setColor(0xFF39C68D.toInt())
             .addAction(replyAction)
             .addAction(markReadAction)
