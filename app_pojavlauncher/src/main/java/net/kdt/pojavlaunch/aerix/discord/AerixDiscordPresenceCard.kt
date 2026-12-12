@@ -76,7 +76,7 @@ import net.kdt.pojavlaunch.aerix.theme.AerixThemeManager
  * 2. Mode toggle between **Hybrid Official Minecraft Game Profile in-game** and **FN LAUNCHER
  *    Card everywhere**.
  * 3. Toggle for **Cover Art, Clickable Info Links & Profile Action Buttons**.
- * 4. Live Discord profile card preview + optional custom Application ID override.
+ * 4. Live Discord profile card preview using the built-in FN application IDs.
  */
 @Composable
 fun DiscordPresenceSettingsCard() {
@@ -256,7 +256,7 @@ private fun DiscordRichPresenceLivePreview(
                         )
                         if (usingGameApp) {
                             Image(
-                                painter = painterResource(R.drawable.aerix_logo),
+                                painter = painterResource(R.drawable.fn_app_logo),
                                 contentDescription = "FN LAUNCHER Badge",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
