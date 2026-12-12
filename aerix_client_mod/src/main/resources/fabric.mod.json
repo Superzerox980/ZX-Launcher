@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "aerix_client",
   "version": "1.2.0",
-  "name": "Aerix Client",
+  "name": "FN Launcher Client",
   "description": "Client-side bridge for launcher-served capes, live client options (Fullbright, ZOOM, Server Boost) and adaptive render distance.",
   "authors": [
-    "Aerix"
+    "FahimNodes"
   ],
   "environment": "client",
   "entrypoints": {

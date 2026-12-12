@@ -253,21 +253,21 @@ jobs:
             -o "$RUNNER_TEMP/aerix-affinity-test"
           "$RUNNER_TEMP/aerix-affinity-test"
           javac -d "$RUNNER_TEMP/aerix-memory-test" \
-            aerix_client_mod/src/main/java/aerix/client/mod/ClientTelemetry.java tests/ModernTelemetrySmokeTest.java
+            fn_client_mod/src/main/java/aerix/client/mod/ClientTelemetry.java tests/ModernTelemetrySmokeTest.java
           java -cp "$RUNNER_TEMP/aerix-memory-test" aerix.client.mod.ModernTelemetrySmokeTest
           javac -d "$RUNNER_TEMP/aerix-memory-test" \
-            aerix_client_mod/src/main/java/aerix/client/mod/ClientVisualOverrides.java \
+            fn_client_mod/src/main/java/aerix/client/mod/ClientVisualOverrides.java \
             tests/ClientVisualOverridesSmokeTest.java
           java -cp "$RUNNER_TEMP/aerix-memory-test" aerix.client.mod.ClientVisualOverridesSmokeTest
           javac -d "$RUNNER_TEMP/aerix-memory-test" \
             app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/aerix/client/AdaptiveDistanceController.java \
             tests/AdaptiveDistanceSmokeTest.java \
-            aerix_client_mod/src/main/java/aerix/client/mod/ClientAdaptiveDistance.java \
+            fn_client_mod/src/main/java/aerix/client/mod/ClientAdaptiveDistance.java \
             tests/ClientAdaptiveDistanceSmokeTest.java
           java -cp "$RUNNER_TEMP/aerix-memory-test" AdaptiveDistanceSmokeTest
           java -cp "$RUNNER_TEMP/aerix-memory-test" aerix.client.mod.ClientAdaptiveDistanceSmokeTest
           javac -d "$RUNNER_TEMP/aerix-memory-test" \
-            aerix_client_mod/src/main/java/aerix/client/mod/ClientLiveOptions.java \
+            fn_client_mod/src/main/java/aerix/client/mod/ClientLiveOptions.java \
             tests/ClientLiveOptionsSmokeTest.java
           java -cp "$RUNNER_TEMP/aerix-memory-test" aerix.client.mod.ClientLiveOptionsSmokeTest
 
@@ -304,11 +304,11 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      - name: Build debug APK and the Aerix client mod JAR
+      - name: Build debug APK and the FN client mod JAR
         shell: bash
         run: |
           set +e
-          ./gradlew :aerix_client_mod:jar :app_pojavlauncher:assembleNoruntimeNightly --console=plain > build.log 2>&1
+          ./gradlew :fn_client_mod:jar :app_pojavlauncher:assembleNoruntimeNightly --console=plain > build.log 2>&1
           code=$?
           if [ "$code" -ne 0 ]; then
             # One compressed annotation avoids GitHub's ten-annotations-per-step limit
