@@ -19,6 +19,8 @@ assert "validServerIcon" in presence
 assert "activeModpackIconUrl" in presence
 assert 'assets.put("large_image", validServerIcon)' in presence
 assert 'assets.put("small_image", clientLogoUrl)' in presence
+assert 'assets.put("large_image", FAST_CLIENT_LOGO_URL)' in presence
+assert "First-client.jpg" in presence
 assert "FAST_CLIENT_LOGO_URL" in presence and "FN_LOGO_URL" in presence
 assert "https://mcsrvstat.us/server/" in presence
 assert "onGameDestroyed(" in presence

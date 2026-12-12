@@ -80,7 +80,8 @@ object AerixDiscordPresence {
         "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/All-fn-logo.png"
 
     /** Verified Discord catalog IDs for Minecraft's native Game Profile sheet. */
-    const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/app_pojavlauncher/src/main/res/drawable-nodpi/fastclient_instance.png"
+    /** Uploaded First-client.jpg: the Fast Client/RXT orange brand image (do not use pack artwork). */
+    const val FAST_CLIENT_LOGO_URL = "https://raw.githubusercontent.com/rtxfahim/FN-Launcher/fahimnodes-branding/First-client.jpg"
     const val FAST_CLIENT_APPLICATION_ID = 1580986405880987853L
     const val FN_MINECRAFT_APPLICATION_ID = 1581222128353808449L
 
@@ -1467,30 +1468,34 @@ object AerixDiscordPresence {
         ).joinToString(" · ").ifBlank { state }
 
         when {
+            // Fast Client branding always owns the main artwork. Pack icons must never replace it.
+            usingFastClient -> {
+                assets.put("large_image", FAST_CLIENT_LOGO_URL)
+                assets.put("large_text", "FAST CLIENT · $stackCaption".take(128))
+                if (validServerIcon != null) {
+                    val serverLabel = activeServerName ?: activeServerAddress ?: "Minecraft Server"
+                    assets.put("small_image", validServerIcon)
+                    assets.put("small_text", "Server: $serverLabel".take(128))
+                } else {
+                    assets.put("small_image", FN_LOGO_URL)
+                    assets.put("small_text", "Powered by FN LAUNCHER")
+                }
+            }
             validServerIcon != null -> {
                 val serverLabel = activeServerName ?: activeServerAddress ?: "Minecraft Server"
                 val addrNote = activeServerAddress?.takeIf { !it.equals(serverLabel, true) }?.let { " ($it)" } ?: ""
                 assets.put("large_image", validServerIcon)
                 assets.put("large_text", "Server: $serverLabel$addrNote · ${activeActivityLine ?: "Playing Multiplayer"}".take(128))
                 assets.put("small_image", clientLogoUrl)
-                assets.put(
-                    "small_text",
-                    if (usingFastClient) "FAST CLIENT · $stackCaption".take(128)
-                    else "FN LAUNCHER · $stackCaption".take(128)
-                )
+                assets.put("small_text", "FN LAUNCHER · $stackCaption".take(128))
             }
             else -> {
                 assets.put("large_image", clientLogoUrl)
                 assets.put("large_text", if (usingGamePresence) {
-                    if (usingFastClient) "FAST CLIENT · $stackCaption".take(128)
-                    else "FN LAUNCHER · $stackCaption".take(128)
+                    "FN LAUNCHER · $stackCaption".take(128)
                 } else {
                     "FN LAUNCHER — FahimNodes Website & Info"
                 })
-                if (usingFastClient) {
-                    assets.put("small_image", FN_LOGO_URL)
-                    assets.put("small_text", "Powered by FN LAUNCHER")
-                }
             }
         }
         val sig = "$cardName|$effectiveDetails|$state|${assets.optString("large_image")}|${assets.optString("small_image")}|${activity.optString("party")}"
@@ -1504,7 +1509,7 @@ object AerixDiscordPresence {
             val packUrl = activeModpackPageUrl?.takeIf { isValidHttpAssetUrl(it) }
             activity.put("details_url", packUrl ?: FAHIMNODES_WEBSITE_URL)
             activity.put("state_url", FAHIMNODES_DISCORD_URL)
-            assets.put("large_url", serverPageUrl ?: packUrl ?: FAHIMNODES_WEBSITE_URL)
+            assets.put("large_url", if (usingFastClient) FAHIMNODES_WEBSITE_URL else serverPageUrl ?: packUrl ?: FAHIMNODES_WEBSITE_URL)
             if (validServerIcon != null || usingGamePresence) {
                 assets.put("small_url", packUrl ?: FAHIMNODES_DISCORD_URL)
             }
