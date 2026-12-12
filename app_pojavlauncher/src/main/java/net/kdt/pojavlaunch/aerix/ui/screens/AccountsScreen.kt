@@ -919,7 +919,7 @@ private fun searchMcSkinsOnline(query: String): List<MiraiSkinLibraryEntry> {
             connectTimeout = 6000
             readTimeout = 6000
             setRequestProperty("Accept", "application/json")
-            setRequestProperty("User-Agent", "AerixLauncher/1.6")
+            setRequestProperty("User-Agent", "FNLauncher/1.0")
         }
         val body = try {
             if (conn.responseCode in 200..299) {

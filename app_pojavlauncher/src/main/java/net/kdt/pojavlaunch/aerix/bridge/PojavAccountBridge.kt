@@ -152,7 +152,7 @@ object PojavAccountBridge : LoginListener {
     /** Deterministic non-zero 32-hex session token so MC 1.20.4+ does not enter `"0"` offline dev mode. */
     @JvmStatic
     fun offlineAccessToken(username: String): String =
-        UUID.nameUUIDFromBytes("AerixOfflineToken:${username.trim().ifEmpty { "Steve" }}".toByteArray(Charsets.UTF_8))
+        UUID.nameUUIDFromBytes("FNOfflineToken:${username.trim().ifEmpty { "Steve" }}".toByteArray(Charsets.UTF_8))
             .toString()
             .replace("-", "")
 
@@ -409,7 +409,7 @@ object PojavAccountBridge : LoginListener {
                 connectTimeout = 9000
                 readTimeout = 9000
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "AerixLauncher/1.6")
+                setRequestProperty("User-Agent", "FNLauncher/1.0")
                 setRequestProperty("Accept", "image/png,image/*;q=0.9,*/*;q=0.5")
             }
             try {
@@ -544,7 +544,7 @@ object PojavAccountBridge : LoginListener {
                     connectTimeout = 6000
                     readTimeout = 6000
                     instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "AerixLauncher/1.6")
+                    setRequestProperty("User-Agent", "FNLauncher/1.0")
                 }
                 try {
                     if (conn.responseCode in 200..299) {

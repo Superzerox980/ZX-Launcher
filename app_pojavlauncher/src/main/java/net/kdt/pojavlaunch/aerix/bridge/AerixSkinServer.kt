@@ -61,7 +61,7 @@ import java.util.concurrent.Executors
  * one and [stop] retires it when the game is closed.
  */
 object AerixSkinServer {
-    private const val TAG = "AerixSkinServer"
+    private const val TAG = "FNSkinServer"
     private const val AUTHLIB_FOLDER = "authlib-injector"
     private const val AUTHLIB_JAR = "authlib-injector.jar"
     internal const val MOJANG_SESSIONS = "https://sessionserver.mojang.com"
@@ -207,7 +207,7 @@ object AerixSkinServer {
         serverSocket = socket
         port = socket.localPort
         val pool = Executors.newFixedThreadPool(4) { runnable ->
-            Thread(runnable, "AerixSkinServer").apply { isDaemon = true }
+            Thread(runnable, "FNSkinServer").apply { isDaemon = true }
         }
         workers = pool
         pool.execute { acceptLoop(socket) }
@@ -604,8 +604,8 @@ object AerixSkinServer {
         }
         root.add("skinDomains", domains)
         val meta = JsonObject().apply {
-            addProperty("serverName", "Aerix Launcher (local)")
-            addProperty("implementationName", "Aerix Launcher")
+            addProperty("serverName", "FN Launcher (local)")
+            addProperty("implementationName", "FN Launcher")
             addProperty("implementationVersion", "1.6")
             addProperty("feature.no_mojang_namespace", !passThrough)
             addProperty("feature.enable_profile_key", true)
@@ -652,7 +652,7 @@ object AerixSkinServer {
                 addProperty("id", hash.take(32))
                 addProperty("state", "ACTIVE")
                 addProperty("url", "http://127.0.0.1:$port/textures/$hash")
-                addProperty("alias", "Aerix")
+                addProperty("alias", "FN")
             })
         }
         return JsonObject().apply {

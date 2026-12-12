@@ -50,6 +50,9 @@ class BrandingIdentitySmoke(unittest.TestCase):
         self.assertIn("PojavLauncher", credits)
         self.assertIn("RTX FAHIM", credits)
         self.assertIn("DERX SIFAT", credits)
+        client = (APP / "src/main/java/net/kdt/pojavlaunch/aerix/client/AerixClientInstaller.kt").read_text()
+        self.assertIn('"FN Client $version"', client)
+        self.assertIn('"Aerix Client $mcVersion"', client)  # legacy-name migration remains available
 
 if __name__ == "__main__":
     unittest.main()
