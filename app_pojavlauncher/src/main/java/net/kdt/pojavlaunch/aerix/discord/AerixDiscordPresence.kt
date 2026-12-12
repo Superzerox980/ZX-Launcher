@@ -1468,34 +1468,33 @@ object AerixDiscordPresence {
         ).joinToString(" · ").ifBlank { state }
 
         when {
-            // Fast Client branding always owns the main artwork. Pack icons must never replace it.
-            usingFastClient -> {
-                assets.put("large_image", FAST_CLIENT_LOGO_URL)
-                assets.put("large_text", "FAST CLIENT · $stackCaption".take(128))
-                if (validServerIcon != null) {
-                    val serverLabel = activeServerName ?: activeServerAddress ?: "Minecraft Server"
-                    assets.put("small_image", validServerIcon)
-                    assets.put("small_text", "Server: $serverLabel".take(128))
-                } else {
-                    assets.put("small_image", FN_LOGO_URL)
-                    assets.put("small_text", "Powered by FN LAUNCHER")
-                }
-            }
+            // A live server favicon has priority; the selected client brand remains the small badge.
             validServerIcon != null -> {
                 val serverLabel = activeServerName ?: activeServerAddress ?: "Minecraft Server"
                 val addrNote = activeServerAddress?.takeIf { !it.equals(serverLabel, true) }?.let { " ($it)" } ?: ""
                 assets.put("large_image", validServerIcon)
                 assets.put("large_text", "Server: $serverLabel$addrNote · ${activeActivityLine ?: "Playing Multiplayer"}".take(128))
                 assets.put("small_image", clientLogoUrl)
-                assets.put("small_text", "FN LAUNCHER · $stackCaption".take(128))
+                assets.put(
+                    "small_text",
+                    if (usingFastClient) "FAST CLIENT · $stackCaption".take(128)
+                    else "FN LAUNCHER · $stackCaption".take(128)
+                )
             }
             else -> {
+                // Fast Client uses the owner-uploaded First-client.jpg, never the modpack cover.
                 assets.put("large_image", clientLogoUrl)
-                assets.put("large_text", if (usingGamePresence) {
+                assets.put("large_text", if (usingFastClient) {
+                    "FAST CLIENT · $stackCaption".take(128)
+                } else if (usingGamePresence) {
                     "FN LAUNCHER · $stackCaption".take(128)
                 } else {
                     "FN LAUNCHER — FahimNodes Website & Info"
                 })
+                if (usingFastClient) {
+                    assets.put("small_image", FN_LOGO_URL)
+                    assets.put("small_text", "Powered by FN LAUNCHER")
+                }
             }
         }
         val sig = "$cardName|$effectiveDetails|$state|${assets.optString("large_image")}|${assets.optString("small_image")}|${activity.optString("party")}"
