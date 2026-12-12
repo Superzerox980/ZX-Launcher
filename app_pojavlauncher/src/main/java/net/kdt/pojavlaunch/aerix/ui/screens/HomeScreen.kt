@@ -127,6 +127,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
 
+private val FN_HOME_ORANGE = Color(0xFFFF8A18)
 private const val ContentWeight = 7.4f
 private const val ActionMenuWeight = 2.6f
 private val ActionMenuOuterPadding = 12.dp
@@ -169,7 +170,10 @@ private class HomeActions(
     val logs: () -> Unit,
     val accounts: () -> Unit,
     val quickTools: () -> Unit,
-    val instanceSelector: () -> Unit
+    val instanceSelector: () -> Unit,
+    val socials: () -> Unit,
+    val discord: () -> Unit,
+    val hub: () -> Unit
 )
 
 @Composable
@@ -207,52 +211,24 @@ fun HomeScreen(activity: FragmentActivity, navigate: (LauncherSection) -> Unit) 
         logs = { navigate(LauncherSection.LOGS) },
         accounts = { navigate(LauncherSection.ACCOUNTS) },
         quickTools = { navigate(LauncherSection.QUICK_TOOLS) },
-        instanceSelector = { navigate(LauncherSection.INSTANCE_SELECTOR) }
+        instanceSelector = { navigate(LauncherSection.INSTANCE_SELECTOR) },
+        socials = { navigate(LauncherSection.SOCIALS) },
+        discord = { PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes") },
+        hub = { PojavNavigator.openUrl(activity, "https://hub.fahimnodes.top") }
     )
 
-    // "The old UI" is this dashboard, and it is a different composition rather than the same one
-    // with different padding: the utility tiles under YOUR SPACE, the active-world card, tasks and
-    // recent worlds below them, and the docked 3D skin card with its own PLAY on the right. The
-    // character stage that replaced it is the Clean skin. Reading the preference as Compose state is
-    // what makes the switch repaint the home page on the spot, with no restart.
-    if (AerixPreferences.uiStyle == AerixLauncherUiStyle.PREMIUM) {
-        val accent = AerixThemeManager.currentAccent()
-        val taskCount = PojavTaskBridge.taskCount
-        val recent = remember(instances, selected) {
-            instances.filterNot { it == selected }.take(8).ifEmpty { instances.take(8) }
-        }
-        Column(modifier = Modifier.fillMaxSize()) {
-            Image(
-                painter = painterResource(R.drawable.fn_home_logo),
-                contentDescription = "FN LAUNCHER",
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxWidth().height(42.dp).padding(horizontal = AerixSpacing.mdPlus)
-            )
-            // The switch stays on the page in both skins, so choosing the old look is never a trap.
-            AerixUiStyleSwitch(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = AerixSpacing.mdPlus, end = AerixSpacing.mdPlus, top = AerixSpacing.xs)
-            )
-            ClassicHomeDashboard(
-                selected = selected,
-                instances = instances,
-                recent = recent,
-                count = instances.size,
-                accent = accent,
-                taskCount = taskCount,
-                actions = actions
-            )
-        }
-    } else {
-        HomeCharacterStage(
-            selected = selected,
-            actions = actions,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(start = AerixSpacing.mdPlus, end = AerixSpacing.xs, top = AerixSpacing.smPlus, bottom = AerixSpacing.smPlus)
-        )
+    val accent = FN_HOME_ORANGE
+    val taskCount = PojavTaskBridge.taskCount
+    val recent = remember(instances, selected) {
+        instances.filterNot { it == selected }.take(8).ifEmpty { instances.take(8) }
     }
+    FahimNodesHomeDashboard(
+        selected = selected,
+        recent = recent,
+        accent = accent,
+        taskCount = taskCount,
+        actions = actions
+    )
 }
 
 /**
@@ -316,7 +292,7 @@ private fun HomeCharacterStage(
     modifier: Modifier = Modifier
 ) {
     val account = PojavAccountBridge.current
-    val accent = AerixThemeManager.currentAccent()
+    val accent = FN_HOME_ORANGE
     val vanilla = stringResource(R.string.aerix_home_vanilla)
     var dollAzimuth by remember(account?.username) { mutableFloatStateOf(28f) }
     val flingScope = rememberCoroutineScope()
@@ -328,12 +304,11 @@ private fun HomeCharacterStage(
     // Premium UI is the older, heavier skin - wide glass stage, pill buttons, generous padding.
     // Clean UI is the newer flat one: the same controls, tighter rows, smaller stage. Reading the
     // preference as Compose state is what makes the switch take effect on the spot.
-    val clean = AerixPreferences.uiStyle == AerixLauncherUiStyle.CLEAN
-    val stageGap by animateDpAsState(if (clean) AerixSpacing.xs else AerixSpacing.sm, label = "stageGap")
-    val stagePadding by animateDpAsState(if (clean) AerixSpacing.xs else AerixSpacing.smPlus, label = "stagePadding")
-    val buttonHeight by animateDpAsState(if (clean) 40.dp else 46.dp, label = "playHeight")
-    val buttonRadius by animateDpAsState(if (clean) 14.dp else 999.dp, label = "playRadius")
-    val panelAlpha by animateFloatAsState(if (clean) 0.55f else 0.8f, label = "panelAlpha")
+    val stageGap = AerixSpacing.sm
+    val stagePadding = AerixSpacing.smPlus
+    val buttonHeight = 54.dp
+    val buttonRadius = 14.dp
+    val panelAlpha = 0.88f
 
     Column(
         modifier = modifier,
@@ -344,10 +319,7 @@ private fun HomeCharacterStage(
             painter = painterResource(R.drawable.fn_home_logo),
             contentDescription = "FN LAUNCHER",
             contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxWidth().height(42.dp).padding(horizontal = stagePadding)
-        )
-        AerixUiStyleSwitch(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = stagePadding, vertical = AerixSpacing.xxs)
+            modifier = Modifier.size(38.dp).align(Alignment.Start).padding(start = stagePadding)
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = stagePadding, vertical = AerixSpacing.xs),
@@ -473,7 +445,7 @@ private fun HomeCharacterStage(
         ) {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center) {
-                Text("PLAY", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold,
+                Text("LAUNCH GAME", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold,
                     color = AerixSurface.onAccent)
                 Spacer(Modifier.width(AerixSpacing.xs))
                 Icon(painterResource(R.drawable.aerix_ic_play_arrow_filled), contentDescription = "Play",
