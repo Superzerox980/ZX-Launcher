@@ -59,7 +59,7 @@ import net.kdt.pojavlaunch.aerix.theme.AerixSpacing
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 
 private const val TARGET_SOURCE_URL = "https://github.com/rtxfahim/FN-Launcher"
-private const val UI_SOURCE_URL = "https://github.com/entitybrian69-bit/mirai-launcher-"
+private const val UI_SOURCE_URL = "https://github.com/ZalithLauncher/ZalithLauncher2"
 private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
 @OptIn(ExperimentalLayoutApi::class)
