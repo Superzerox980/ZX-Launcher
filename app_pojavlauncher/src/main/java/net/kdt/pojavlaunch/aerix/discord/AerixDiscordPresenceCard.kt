@@ -43,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,13 +60,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import net.kdt.pojavlaunch.R
 import net.kdt.pojavlaunch.aerix.bridge.AerixPreferences
 import net.kdt.pojavlaunch.aerix.components.CardPosition
 import net.kdt.pojavlaunch.aerix.components.MiraiSettingsCard
 import net.kdt.pojavlaunch.aerix.components.MiraiSwitchSettingsCard
-import net.kdt.pojavlaunch.aerix.components.MiraiTextInputSettingsCard
 import net.kdt.pojavlaunch.aerix.components.SettingsCardColumn
 import net.kdt.pojavlaunch.aerix.theme.AerixSpacing
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
@@ -86,9 +83,7 @@ fun DiscordPresenceSettingsCard() {
     val activityContext = LocalContext.current
     val appContext = activityContext.applicationContext
     var enabled by remember { mutableStateOf(AerixPreferences.discordPresenceEnabled) }
-    var gameProfileMode by remember { mutableStateOf(AerixPreferences.discordGameProfileMode) }
     var clickableLinks by remember { mutableStateOf(AerixPreferences.discordClickableLinks) }
-    var appId by remember { mutableStateOf(AerixPreferences.discordAppId) }
     var previewInGame by remember { mutableStateOf(true) }
 
     val openUrl: (String) -> Unit = { url ->
@@ -96,14 +91,6 @@ fun DiscordPresenceSettingsCard() {
             activityContext.startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-        }
-    }
-
-    // Re-connect once custom App ID typing settles instead of reconnecting on every keystroke.
-    LaunchedEffect(appId) {
-        delay(700)
-        if (enabled && (appId.isEmpty() || appId.length >= 15)) {
-            AerixDiscordPresence.syncSettingsChanged(appContext)
         }
     }
 
@@ -127,25 +114,9 @@ fun DiscordPresenceSettingsCard() {
 
         MiraiSwitchSettingsCard(
             position = CardPosition.Middle,
-            title = "Official Minecraft Game Profile in-game",
-            summary = "Hybrid mode: shows the clickable FN LAUNCHER card while in the launcher, " +
-                "and switches to Minecraft's verified Discord ID while playing so tapping your " +
-                "presence opens Minecraft's official full Game Profile sheet (\u201Cvia FN LAUNCHER\u201D). " +
-                "Turn off to keep \u201CFN LAUNCHER\u201D as the card title everywhere.",
-            checked = gameProfileMode,
-            enabled = enabled,
-            onCheckedChange = { on ->
-                gameProfileMode = on
-                AerixPreferences.saveDiscordGameProfileMode(on)
-                if (enabled) AerixDiscordPresence.syncSettingsChanged(appContext)
-            }
-        )
-
-        MiraiSwitchSettingsCard(
-            position = CardPosition.Middle,
-            title = "Server & modpack art, clickable links & buttons",
+            title = "Server art, clickable links & buttons",
             summary = "Show live server favicons & modpack logos, make headlines clickable " +
-                "(opening server status, modpacks & Aerix), and display \u201CAbout FN LAUNCHER\u201D " +
+                "(opening server status and FahimNodes pages), and display \u201CAbout FN LAUNCHER\u201D " +
                 "+ \u201CJoin FahimNodes Discord\u201D buttons on your profile card.",
             checked = clickableLinks,
             enabled = enabled,
@@ -164,26 +135,12 @@ fun DiscordPresenceSettingsCard() {
                 enabled = enabled,
                 previewInGame = previewInGame,
                 onPreviewModeChange = { previewInGame = it },
-                gameProfileMode = gameProfileMode && appId.trim().length < 15,
                 clickableLinks = clickableLinks,
                 onOpenWebsite = { openUrl(AerixDiscordPresence.FAHIMNODES_WEBSITE_URL) },
                 onOpenDiscord = { openUrl(AerixDiscordPresence.FAHIMNODES_DISCORD_URL) }
             )
         }
 
-        MiraiTextInputSettingsCard(
-            value = appId,
-            title = "Discord application ID",
-            summary = "Already set to the FN LAUNCHER application, so nothing has to be done here. " +
-                "Fill this in only to publish under a custom Discord application ID.",
-            label = "Built in: 1580982904299847702 — override if you know why",
-            position = CardPosition.Bottom,
-            onValueChange = { raw ->
-                val clean = raw.filter { it.isDigit() }.take(20)
-                appId = clean
-                AerixPreferences.saveDiscordAppId(clean)
-            }
-        )
     }
 }
 
@@ -192,26 +149,17 @@ private fun DiscordRichPresenceLivePreview(
     enabled: Boolean,
     previewInGame: Boolean,
     onPreviewModeChange: (Boolean) -> Unit,
-    gameProfileMode: Boolean,
     clickableLinks: Boolean,
     onOpenWebsite: () -> Unit,
     onOpenDiscord: () -> Unit
 ) {
     val accent = AerixThemeManager.currentAccent()
-    val usingOfficialMcProfile = previewInGame && gameProfileMode
+    val usingGameApp = previewInGame
 
-    val cardHeader = if (usingOfficialMcProfile) "Playing a game" else "Playing FN LAUNCHER"
-    val titleLine = when {
-        usingOfficialMcProfile -> "Minecraft"
-        previewInGame -> "Playing on Hypixel · Mx Boost"
-        else -> "In the launcher"
-    }
-    val detailsLine = when {
-        usingOfficialMcProfile -> "Playing on Hypixel · Mx Boost · via FN LAUNCHER"
-        previewInGame -> "mc.hypixel.net · Fabric 1.21.1 · 48 mods"
-        else -> "Browsing the dashboard"
-    }
-    val stateLine = if (usingOfficialMcProfile) "mc.hypixel.net · Fabric 1.21.1 · 48 mods (2 of 4)" else null
+    val cardHeader = if (usingGameApp) "Playing a game" else "Playing FN LAUNCHER"
+    val titleLine = if (usingGameApp) "Minecraft in FN LAUNCHER" else "In the launcher"
+    val detailsLine = if (usingGameApp) "Playing on Hypixel · Fabric 1.21.1 · via FN LAUNCHER" else "Browsing the dashboard"
+    val stateLine = if (usingGameApp) "mc.hypixel.net · Fabric 1.21.1 · 48 mods (2 of 4)" else null
 
     Column(
         modifier = Modifier
@@ -269,14 +217,14 @@ private fun DiscordRichPresenceLivePreview(
                         color = Color.White.copy(alpha = 0.68f),
                         letterSpacing = 0.6.sp
                     )
-                    if (usingOfficialMcProfile) {
+                    if (usingGameApp) {
                         Surface(
                             shape = RoundedCornerShape(999.dp),
                             color = accent.copy(alpha = 0.18f),
                             border = BorderStroke(1.dp, accent.copy(alpha = 0.45f))
                         ) {
                             Text(
-                                text = "Opens Game Profile",
+                                text = "Minecraft in FN LAUNCHER",
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -298,7 +246,7 @@ private fun DiscordRichPresenceLivePreview(
                             }
                     ) {
                         Image(
-                            painter = painterResource(R.drawable.aerix_logo),
+                            painter = painterResource(R.drawable.fn_app_logo),
                             contentDescription = "FN LAUNCHER Cover Art",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
@@ -306,7 +254,7 @@ private fun DiscordRichPresenceLivePreview(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(Color(0xFF1E1F22))
                         )
-                        if (usingOfficialMcProfile) {
+                        if (usingGameApp) {
                             Image(
                                 painter = painterResource(R.drawable.aerix_logo),
                                 contentDescription = "FN LAUNCHER Badge",
@@ -335,7 +283,7 @@ private fun DiscordRichPresenceLivePreview(
                             color = Color.White,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            textDecoration = if (clickableLinks && !usingOfficialMcProfile) {
+                            textDecoration = if (clickableLinks && !usingGameApp) {
                                 TextDecoration.Underline
                             } else {
                                 TextDecoration.None
@@ -359,7 +307,7 @@ private fun DiscordRichPresenceLivePreview(
                             },
                             modifier = if (clickableLinks) {
                                 Modifier.clickable(
-                                    onClick = if (usingOfficialMcProfile) onOpenWebsite else onOpenDiscord
+                                    onClick = if (usingGameApp) onOpenWebsite else onOpenDiscord
                                 )
                             } else {
                                 Modifier
@@ -410,7 +358,7 @@ private fun DiscordRichPresenceLivePreview(
         }
 
         Text(
-            text = if (usingOfficialMcProfile) {
+            text = if (usingGameApp) {
                 "Tip: In Official Minecraft mode, friends tapping the game card open Minecraft's native " +
                     "Discord Game Profile sheet, while tapping the text/buttons opens FN LAUNCHER's website & Discord."
             } else {
