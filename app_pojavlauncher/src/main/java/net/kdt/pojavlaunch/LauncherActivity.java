@@ -264,7 +264,8 @@ public class LauncherActivity extends BaseActivity {
         if (getIntent() != null) getIntent().removeExtra(EXTRA_PLAY_INTRO);
         if (playIntro) {
             android.view.ViewGroup contentRoot = findViewById(android.R.id.content);
-            View mainContent = contentRoot != null ? contentRoot.getChildAt(0) : null;
+            View mainContent = contentRoot != null && contentRoot.getChildCount() > 0
+                    ? contentRoot.getChildAt(0) : contentRoot;
             if (mainContent != null) {
                 mIntroController = new net.kdt.pojavlaunch.aerix.ui.AerixIntroController(
                         this, mainContent, () -> { mIntroController = null; return kotlin.Unit.INSTANCE; });
@@ -416,9 +417,12 @@ public class LauncherActivity extends BaseActivity {
     }
 
     private static boolean shouldPlayIntroOnLaunch(Bundle savedInstanceState, Intent intent) {
-        // Play the bundled FN loading video on a fresh app launch. Do not replay it when Android
-        // recreates the Activity with saved state, unless an explicit replay request was supplied.
-        return savedInstanceState == null
+        // Every tap on the app icon starts the bundled FN video, even when Android restores a task.
+        boolean launchedFromAppIcon = intent != null
+                && Intent.ACTION_MAIN.equals(intent.getAction())
+                && intent.hasCategory(Intent.CATEGORY_LAUNCHER);
+        return launchedFromAppIcon
+                || savedInstanceState == null
                 || (intent != null && intent.getBooleanExtra(EXTRA_PLAY_INTRO, false));
     }
 
