@@ -243,7 +243,7 @@
         <package android:name="net.kdt.pojavlaunch.ffmpeg"/>
         <package android:name="git.mojo.zink"/>
         <package android:name="git.mojo.mesa"/>
-        <!-- Legacy IDs remain visible so new installs can find data from prior Aerix versions. -->
+        <!-- Previous package IDs remain discoverable for supported data migration. -->
         <package android:name="net.kdt.pojavlaunch"/>
         <package android:name="net.kdt.pojavlaunch.debug"/>
         <package android:name="net.kdt.pojavlaunch.pub"/>
