@@ -135,7 +135,14 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
         );
 
         OAuthTokenResponse response = CommonLoginUtils.exchangeAuthCode(url, formData);
-        msRefreshToken = response.refreshToken;
+        if (response.refreshToken != null && !response.refreshToken.isEmpty()) {
+            msRefreshToken = response.refreshToken;
+        } else if (isRefresh) {
+            // Some successful refresh responses omit rotation; keep the still-valid prior token.
+            msRefreshToken = code;
+        } else {
+            throw new IOException("Microsoft did not return an account refresh token");
+        }
         return response.accessToken;
     }
 
@@ -297,6 +304,7 @@ public class MicrosoftBackgroundLogin implements BackgroundLogin{
             conn.setRequestProperty("Content-Length", Integer.toString(formData.getBytes(StandardCharsets.UTF_8).length));
             conn.setRequestMethod("POST");
         }catch (ProtocolException e) {
+            throw new IllegalStateException("Unable to configure Microsoft authentication request", e);
         }
         conn.setUseCaches(false);
         conn.setDoInput(true);
