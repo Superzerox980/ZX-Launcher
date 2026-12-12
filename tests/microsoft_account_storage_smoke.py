@@ -32,6 +32,7 @@ for forbidden in (
 ):
     assert forbidden not in microsoft, forbidden
 assert "Log." not in microsoft
+assert "msRefreshToken = code;" in microsoft
 assert "Tools.read(conn.getErrorStream())" not in common
 
 # Account files live under the app's private files directory; Android backup is disabled so
