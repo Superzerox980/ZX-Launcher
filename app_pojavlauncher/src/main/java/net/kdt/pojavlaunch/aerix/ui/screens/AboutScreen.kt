@@ -1,5 +1,5 @@
 /*
- * Aerix Launcher UI layer for PojavLauncher.
+ * FN LAUNCHER UI layer built on the PojavLauncher codebase.
  * Ported from mirai-launcher- (Zalith Launcher 2 fork):
  *   MiraiLauncher/src/main/java/com/movtery/zalithlauncher/ui/screens/content/settings/AboutInfoScreen.kt
  * Carries the Pojav main-menu links (website, Discord) and GPL-3.0 attribution for both projects.
