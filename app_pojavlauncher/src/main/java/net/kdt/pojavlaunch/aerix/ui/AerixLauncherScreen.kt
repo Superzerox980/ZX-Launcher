@@ -175,7 +175,7 @@ fun AerixLauncherScreen(activity: FragmentActivity) {
             Row(modifier = Modifier.fillMaxSize()) {
                 // Socials has its own navigation. The utility rail at the far right stays in the
                 // shell for every destination.
-                if (section != LauncherSection.SOCIALS) {
+                if (section != LauncherSection.SOCIALS && section != LauncherSection.HOME) {
                     AerixNavigationRail(
                         selectedSection = section,
                         onNavigate = navigate,
