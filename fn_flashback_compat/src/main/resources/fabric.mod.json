@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "aerix_flashback_compat",
   "version": "1.0.0",
-  "name": "Aerix Flashback Compat",
+  "name": "FN Launcher Flashback Compatibility",
   "description": "Automatic Android ARM64 native, file-dialog, OpenAL loopback, and FFmpeg compatibility layer for Flashback.",
   "authors": [
-    "Aerix"
+    "FahimNodes"
   ],
   "environment": "client",
   "entrypoints": {
