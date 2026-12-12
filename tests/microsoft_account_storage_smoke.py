@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Static guardrails for local Microsoft account token storage and silent session refresh."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "app_pojavlauncher/src/main"
+
+account = (BASE / "java/net/kdt/pojavlaunch/authenticator/accounts/Account.java").read_text()
+accounts = (BASE / "java/net/kdt/pojavlaunch/authenticator/accounts/Accounts.java").read_text()
+crypto = (BASE / "java/net/kdt/pojavlaunch/authenticator/accounts/AccountTokenCrypto.java").read_text()
+microsoft = (BASE / "java/net/kdt/pojavlaunch/authenticator/impl/MicrosoftBackgroundLogin.java").read_text()
+common = (BASE / "java/net/kdt/pojavlaunch/authenticator/impl/CommonLoginUtils.java").read_text()
+manifest = (BASE / "AndroidManifest.xml").read_text()
+bridge = (BASE / "java/net/kdt/pojavlaunch/aerix/bridge/PojavAccountBridge.kt").read_text()
+
+assert "AccountTokenCrypto.encryptForStorage(accessToken)" in account
+assert "AccountTokenCrypto.encryptForStorage(refreshToken)" in account
+assert "AccountTokenCrypto.decryptFromStorage(storedAccessToken)" in account
+assert "AccountTokenCrypto.decryptFromStorage(storedRefreshToken)" in account
+assert "AccountTokenCrypto.needsEncryption" in account
+assert "Account.loadFromFile(source)" in accounts
+
+assert '"AndroidKeyStore"' in crypto
+assert '"AES/GCM/NoPadding"' in crypto
+assert "setRandomizedEncryptionRequired(true)" in crypto
+assert "fnenc:v1:" in crypto
+
+# Microsoft OAuth/Xbox/Minecraft credentials and token-bearing HTTP bodies must not reach Logcat.
+for forbidden in (
+    "authCode=", "Xbl Token", "Xbl Xsts", "MC token:",
+    'Log.i("MicroAuth", req)', 'Log.i("MicrosoftLogin","profile:"'
+):
+    assert forbidden not in microsoft, forbidden
+assert "Log." not in microsoft
+assert "Tools.read(conn.getErrorStream())" not in common
+
+# Account files live under the app's private files directory; Android backup is disabled so
+# encrypted ciphertext is not copied to a cloud backup without its device-bound Keystore key.
+assert 'android:allowBackup="false"' in manifest
+
+# Selecting/opening the launcher refreshes expired sessions with the stored refresh token;
+# the normal launch path does not request a fresh interactive login.
+assert "System.currentTimeMillis() > refreshed.expiresAt" in bridge
+assert "authType.createAuth().refreshAccount(this, refreshed)" in bridge
+
+print("Microsoft account tokens are device-encrypted, auth token logging is blocked, and sessions refresh silently.")
