@@ -15,7 +15,11 @@ card = (SRC / "aerix/discord/AerixDiscordPresenceCard.kt").read_text()
 # 1. Server logo, modpack logo, and activity formatting exist in AerixDiscordPresence.
 assert "ACTION_DISCORD_GAME_UPDATE" in presence
 assert "formatInGamePresence(" in presence
-assert "validServerIcon" in presence and "validPackIcon" in presence
+assert "validServerIcon" in presence
+assert "activeModpackIconUrl" in presence
+assert 'assets.put("large_image", validServerIcon)' in presence
+assert 'assets.put("small_image", clientLogoUrl)' in presence
+assert "FAST_CLIENT_LOGO_URL" in presence and "FN_LOGO_URL" in presence
 assert "https://mcsrvstat.us/server/" in presence
 assert "onGameDestroyed(" in presence
 
@@ -32,6 +36,6 @@ assert "handleGameBroadcast(" in receiver
 assert "ACTION_DISCORD_GAME_UPDATE" in manifest
 assert "AerixDiscordPresence.onGameStarted(\n                    this,\n                    instance," in game
 assert "AerixDiscordPresence.onGameDestroyed(this)" in game
-assert "Server & modpack art" in card
+assert "Server art" in card
 
 print("Detailed Discord Rich Presence smoke checks passed")
