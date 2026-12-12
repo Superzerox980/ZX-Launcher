@@ -80,11 +80,11 @@ fun FahimNodesServicesScreen(
         )
         InfoCard(
             title = "What the launcher does not provide",
-            body = "FN LAUNCHER does not create a Minecraft hosting server, provision a VPS, process hosting payments or replace the FahimNodes customer panel. Hosting purchases and server management are handled separately through FahimNodes websites.\n\nIt is a Java Edition launcher, not a Bedrock / console launcher. Game performance and compatibility depend on your phone, Android version, renderer, Minecraft version and the mods you install. Not every PC mod or shader will work on every device."
+            body = "FN LAUNCHER does not create a Minecraft hosting server, provision a VPS or process hosting payments. Hosting services are managed separately by the FahimNodes team.\n\nIt is a Java Edition launcher, not a Bedrock / console launcher. Game performance and compatibility depend on your phone, Android version, renderer, Minecraft version and the mods you install. Not every PC mod or shader will work on every device."
         )
         InfoCard(
             title = "Where to manage services",
-            body = "Use the FahimNodes Hub for current service information and the customer panel for supported hosting management. If a plan or region is not listed, contact the FahimNodes team to confirm availability before making a purchase."
+            body = "Use the FahimNodes Hub for current service information. If a plan or region is not listed, contact the FahimNodes team to confirm availability before making a purchase."
         )
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
@@ -92,11 +92,6 @@ fun FahimNodesServicesScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color(0xFF241306))
             ) { Text("FahimNodes Hub") }
-            Button(
-                onClick = { PojavNavigator.openUrl(activity, "https://panel.fahimnodes.top") },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = accent.copy(alpha = 0.85f), contentColor = Color(0xFF241306))
-            ) { Text("Customer Panel") }
             Button(
                 onClick = { PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes") },
                 modifier = Modifier.fillMaxWidth(),
