@@ -1,6 +1,6 @@
 # FN LAUNCHER release signing policy
 
-FN LAUNCHER 1.0.0 is the first release under the new application ID `top.fnlaunchr.file`. The previous package IDs are separate Android apps and are not the release identity for this product.
+FN LAUNCHER 1.0.0 is the first release under the new application ID `file.fnlaunchr.top`. The previous package IDs are separate Android apps and are not the release identity for this product.
 
 ## Release APKs
 
@@ -24,4 +24,4 @@ These secret names are retained to reuse the configured private release key. The
 
 ## Debug builds
 
-Debug builds use the Android debug keystore and the separate application ID `top.fnlaunchr.file.debug`. They are for testing only. The release build uses `top.fnlaunchr.file` and the private release signing key.
+Debug builds use the Android debug keystore and the separate application ID `file.fnlaunchr.top.debug`. They are for testing only. The release build uses `file.fnlaunchr.top` and the private release signing key.
