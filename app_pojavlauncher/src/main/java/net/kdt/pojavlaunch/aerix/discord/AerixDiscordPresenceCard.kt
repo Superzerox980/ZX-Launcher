@@ -115,7 +115,7 @@ fun DiscordPresenceSettingsCard() {
         MiraiSwitchSettingsCard(
             position = CardPosition.Middle,
             title = "Server art, clickable links & buttons",
-            summary = "Show live server favicons & modpack logos, make headlines clickable " +
+            summary = "Show the server logo with the FN LAUNCHER or Fast Client badge, make headlines clickable " +
                 "(opening server status and FahimNodes pages), and display \u201CAbout FN LAUNCHER\u201D " +
                 "+ \u201CJoin FahimNodes Discord\u201D buttons on your profile card.",
             checked = clickableLinks,
