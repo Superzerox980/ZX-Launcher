@@ -33,10 +33,10 @@ NAV = [
     ("faq.html", "FAQ"),
 ]
 
-DOWNLOAD_URL = "https://github.com/rtxfahim/FN LAUNCHER-launcher/releases/latest/download/FN LAUNCHER-Launcher.apk"
-REPO_URL = "https://github.com/rtxfahim/FN LAUNCHER-launcher"
+DOWNLOAD_URL = "https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER.apk"
+REPO_URL = "https://github.com/rtxfahim/FN-Launcher"
 DISCORD_URL = "https://dc.gg/Fahimnodes"
-SITE_URL = "https://rtxfahim.github.io/FN LAUNCHER-launcher/"
+SITE_URL = "https://rtxfahim.github.io/FN-Launcher/"
 OWNER_NAME = "RTX FAHIM"
 OWNER_ROLE = "Developer · Owner"
 OWNER_GITHUB = "https://me.fahimnodes.top"
@@ -170,26 +170,27 @@ FOOTER = """
         <h4>Get it</h4>
         <ul>
           <li><a href="index.html#download">Download</a></li>
-          <li><a href="https://github.com/rtxfahim/FN LAUNCHER-launcher/releases" target="_blank" rel="noopener">All releases</a></li>
-          <li><a href="https://github.com/rtxfahim/FN LAUNCHER-launcher/releases/latest/download/SHA256SUMS" target="_blank" rel="noopener">Checksums</a></li>
+          <li><a href="https://github.com/rtxfahim/FN-Launcher/releases" target="_blank" rel="noopener">All releases</a></li>
+          <li><a href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/SHA256SUMS" target="_blank" rel="noopener">Checksums</a></li>
           <li><a href="faq.html">FAQ</a></li>
         </ul>
       </div>
       <div>
         <h4>Project</h4>
         <ul>
-          <li><a href="https://github.com/rtxfahim/FN LAUNCHER-launcher" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/rtxfahim/FN-Launcher" target="_blank" rel="noopener">GitHub</a></li>
           <li><a href="https://dc.gg/Fahimnodes" target="_blank" rel="noopener">Discord</a></li>
-          <li><a href="https://github.com/rtxfahim/FN LAUNCHER-launcher/issues" target="_blank" rel="noopener">Report a bug</a></li>
-          <li><a href="https://github.com/rtxfahim/FN LAUNCHER-launcher/blob/v3_openjdk/PRIVACY_POLICY.md" target="_blank" rel="noopener">Privacy</a></li>
+          <li><a href="https://github.com/rtxfahim/FN-Launcher/issues" target="_blank" rel="noopener">Report a bug</a></li>
+          <li><a href="https://github.com/rtxfahim/FN-Launcher/blob/v3_openjdk/PRIVACY_POLICY.md" target="_blank" rel="noopener">Privacy</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-credit">
       <img src="assets/developer-and-owner.jpg" alt="" width="48" height="48" loading="lazy">
       <p>
-        <b>entitybrian</b> — Owner · Core developer · Tester · Maintainer<br>
-        <a href="index.html#creator">Who builds FN LAUNCHER</a> · <a href="https://me.fahimnodes.top" target="_blank" rel="noopener">Website</a>
+        <b>RTX FAHIM</b> — Developer / Owner · <b>DERX SIFAT</b> — Idea / Co-owner<br>
+        <a href="https://me.fahimnodes.top" target="_blank" rel="noopener">RTX FAHIM website</a> ·
+        <a href="https://sifat.fahimnodes.top" target="_blank" rel="noopener">DERX SIFAT website</a>
       </p>
     </div>
     <div class="footer-bottom">
@@ -331,55 +332,19 @@ def build_index():
           <span class="log-tag">v{VERSION}</span>
         </div>
         <ol class="log-rows">
-          <li>
-            <span class="n">01</span>
-            <span><b>The launcher is its own app now</b>
-            FN LAUNCHER installs as <code>file.fnlaunchr.top</code> instead of borrowing the upstream package. Your instances, settings and game data are imported on first launch, the old install is left alone as a rollback, and an update can never overwrite the app it copied from.</span>
-          </li>
-          <li>
-            <span class="n">02</span>
-            <span><b>One memory ceiling, not two</b>
-            The launcher heap and the game heap are budgeted from the same device reading, so a phone that was never able to grant 6 GB stops offering it and says so. Devices that can still take it keep a "Try 6 GB anyway" override.</span>
-          </li>
-          <li>
-            <span class="n">03</span>
-            <span><b>The A menu stays where you left it</b>
-            Releasing the A button inside the overlay keeps the menu in place. A hide now needs the gesture to start below the system strip and a 240 ms hold, a swipe past the top edge no longer blanks the controls mid-game, and an overlay the launcher did not hide says why on its own pill.</span>
-          </li>
-          <li>
-            <span class="n">04</span>
-            <span><b>Mouse aim and cursors behave</b>
-            The sensitivity that scales both axes and the per-axis aim sensitivity are separate settings again, cursor skins apply to the overlay, the custom cursor size slider works, and a cursor recorded through the overlay plays back at the size it was drawn at.</span>
-          </li>
-          <li>
-            <span class="n">05</span>
-            <span><b>Recordings you can find again</b>
-            Clips land in a library you import, share and delete from inside the launcher, with a recents row on Discover - and a take interrupted before it was finalised is kept as <code>-unfinished.mp4</code> instead of thrown away.</span>
-          </li>
-          <li>
-            <span class="n">06</span>
-            <span><b>2.3.1: the two crashes players reported</b>
-            A display question asked from the wrong kind of Context was killing the launcher on start on Android 11+, and the runtime dialog crashed while trying to explain a failed install. Both are fixed, and the surface rate read that went with them is guarded.</span>
-          </li>
-          <li>
-            <span class="n">07</span>
-            <span><b>2.3.2: sorry - the missing Java was ours, not your internet</b>
-            That same crash skipped the two startup lines after it, which were the CPU read and the bundled runtime unpack, so the launcher went looking for a runtime named after no architecture at all and blamed the connection when it could not find one. Startup steps are independent now, the architecture is worked out on demand, an install failure carries the reason behind "Show more", and the crash screen keeps the trace without asking for a permission.</span>
-          </li>
-          <li>
-            <span class="n">08</span>
-            <span><b>2.4: the FPS counter you can switch off from the A menu</b>
-            The readout sometimes printed garbage: its "no frame source" message was a whole sentence inside a pill sized to its own text, so it ran off the screen. Every message is short again, the pill caps what it draws, and the text is centred instead of riding the border. The reason for an unavailable counter moved to the accessibility description, where it cannot be clipped. The A menu now has an <b>FPS Counter</b> tile that turns the readout on and off from inside the game. This build also brings the launcher's new <b>Layout transparency</b> slider, which fades every glass card so the wallpaper shows through, and sweeps away the cape that installs from older builds could not remove.</span>
-          </li>
-          <li>
-            <span class="n">09</span>
-            <span><b>2.3.3: the signing key that should never have been public</b>
-            The warning some security apps raised on install had a real reason - releases were signed with a key committed to this repository, with its password in the file beside it. That key is retired and permanently banned in CI, releases now sign from a secret no clone can read, and 2.3.3 carries both signatures so you can update without uninstalling and losing your worlds.</span>
-          </li>
-        </ol>
-        <div class="log-foot">
+          <li><span class="n">01</span><span><b>FN LAUNCHER 1.0.0</b>
+          The first FahimNodes-branded release, with its own Android package ID, App Logo 3 and dedicated update channel.</span></li>
+          <li><span class="n">02</span><span><b>A clean Home screen</b>
+          Interactive 3D character preview, profile selection, theme-aware launch button and quick actions below the fold.</span></li>
+          <li><span class="n">03</span><span><b>Bundled FN intro video</b>
+          The loading video is packaged inside the APK, so it does not rely on a network download or separate video file.</span></li>
+          <li><span class="n">04</span><span><b>FahimNodes and Discord</b>
+          FN LAUNCHER and Fast Client use separate Rich Presence identities, with RXT SMP preview support.</span></li>
+          <li><span class="n">05</span><span><b>Local modpack import</b>
+          Import supported Modrinth or CurseForge ZIP archives, inspect the manifest and confirm the Minecraft version before installation.</span></li>
+        </ol>        <div class="log-foot">
           <span>Minor release · published {RELEASE_DATE} · Android 6.0+ · arm64-v8a, armeabi-v7a and universal</span>
-          <a class="btn btn-sm" href="https://github.com/rtxfahim/FN LAUNCHER-launcher/releases/latest" target="_blank" rel="noopener" data-release-link>
+          <a class="btn btn-sm" href="https://github.com/rtxfahim/FN-Launcher/releases/latest" target="_blank" rel="noopener" data-release-link>
             Read the full notes
           </a>
         </div>
@@ -514,9 +479,7 @@ def build_index():
             <h3>{OWNER_NAME}</h3>
             <p class="creator-role">{OWNER_ROLE}</p>
             <p class="creator-bio">
-              Writes the launcher, the controls and the interface, cuts every release, and keeps the
-              issue tracker. No outsourced screens and no generated layouts — the same hands build it
-              and test it on another phone before it ships.
+              Leads development and product ownership for FN LAUNCHER and the FahimNodes platform.
             </p>
             <div class="creator-links">
               <a class="btn btn-sm btn-ghost" href="{OWNER_GITHUB}" target="_blank" rel="noopener">Website</a>
@@ -564,27 +527,27 @@ def build_index():
         <div class="dl-grid">
           <a class="dl-card" href="{DOWNLOAD_URL}" download data-dl="arm64">
             <strong>arm64-v8a <span class="tag hot">recommended</span></strong>
-            <small class="asset">FN LAUNCHER-Launcher-{VERSION}-arm64-v8a.apk</small>
+            <small class="asset">FN-LAUNCHER-{VERSION}-arm64-v8a.apk</small>
             <span class="size">88.8 MB</span>
             <small>64-bit phones — nearly all of them</small>
           </a>
-          <a class="dl-card" href="https://github.com/rtxfahim/FN LAUNCHER-launcher/releases/latest" target="_blank" rel="noopener" data-dl="armv7">
+          <a class="dl-card" href="https://github.com/rtxfahim/FN-Launcher/releases/latest" target="_blank" rel="noopener" data-dl="armv7">
             <strong>armeabi-v7a</strong>
-            <small class="asset">FN LAUNCHER-Launcher-{VERSION}-armeabi-v7a.apk</small>
+            <small class="asset">FN-LAUNCHER-{VERSION}-armeabi-v7a.apk</small>
             <span class="size">89.0 MB</span>
             <small>Older 32-bit phones</small>
           </a>
           <a class="dl-card" href="{DOWNLOAD_URL}" download data-dl="universal">
             <strong>Universal</strong>
-            <small class="asset">FN LAUNCHER-Launcher-{VERSION}.apk</small>
+            <small class="asset">FN-LAUNCHER-{VERSION}.apk</small>
             <span class="size">144.0 MB</span>
             <small>Every architecture, including x86 — the fallback</small>
           </a>
         </div>
 
         <div class="dl-foot">
-          <span>Also on the release: <a href="https://github.com/rtxfahim/FN LAUNCHER-launcher/releases/latest/download/FN LAUNCHER-Launcher-noruntime.apk" download>no-runtime build</a> (116.2 MB) — same launcher, Java fetched on first launch.</span>
-          <span><a href="https://github.com/rtxfahim/FN LAUNCHER-launcher/releases/latest/download/SHA256SUMS" target="_blank" rel="noopener">SHA-256 checksums</a></span>
+          <span>Also on the release: <a href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER-noruntime.apk" download>no-runtime build</a> (116.2 MB) — same launcher, Java fetched on first launch.</span>
+          <span><a href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/SHA256SUMS" target="_blank" rel="noopener">SHA-256 checksums</a></span>
           <span>Downloaded <b data-downloads>—</b> times from GitHub</span>
           <span>Signed with the project key · updates in place</span>
         </div>
@@ -1002,25 +965,25 @@ def build_install():
             <div class="dl-grid" style="grid-template-columns:1fr;margin-top:14px">
               <a class="dl-card" href="{DOWNLOAD_URL}" download data-dl="arm64">
                 <strong>arm64-v8a <span class="tag hot">recommended</span></strong>
-                <small class="asset">FN LAUNCHER-Launcher-{VERSION}-arm64-v8a.apk</small>
+                <small class="asset">FN-LAUNCHER-{VERSION}-arm64-v8a.apk</small>
                 <span class="size">88.8 MB</span>
                 <small>64-bit phones — nearly all of them</small>
               </a>
               <a class="dl-card" href="{DOWNLOAD_URL}" download data-dl="armv7">
                 <strong>armeabi-v7a</strong>
-                <small class="asset">FN LAUNCHER-Launcher-{VERSION}-armeabi-v7a.apk</small>
+                <small class="asset">FN-LAUNCHER-{VERSION}-armeabi-v7a.apk</small>
                 <span class="size">89.0 MB</span>
                 <small>Older 32-bit phones</small>
               </a>
               <a class="dl-card" href="{DOWNLOAD_URL}" download data-dl="universal">
                 <strong>Universal</strong>
-                <small class="asset">FN LAUNCHER-Launcher-{VERSION}.apk</small>
+                <small class="asset">FN-LAUNCHER-{VERSION}.apk</small>
                 <span class="size">144.0 MB</span>
                 <small>Every architecture — the safe fallback</small>
               </a>
             </div>
             <p class="small muted mt-32">
-              The <a href="https://github.com/rtxfahim/FN LAUNCHER-launcher/releases/latest/download/FN LAUNCHER-Launcher-noruntime.apk" download>no-runtime build</a>
+              The <a href="https://github.com/rtxfahim/FN-Launcher/releases/latest/download/FN-LAUNCHER-noruntime.apk" download>no-runtime build</a>
               is smaller because it fetches Java on first launch instead of carrying it.
             </p>
           </div>
@@ -1135,7 +1098,7 @@ def build_faq():
           <h3>Still stuck?</h3>
           <p>Open an issue with your device, the instance's version and loader, the renderer, and the
              last thirty lines of the log. That is enough to answer almost anything.</p>
-          <div class="tag-row"><a class="tag" href="https://github.com/rtxfahim/FN LAUNCHER-launcher/issues" target="_blank" rel="noopener">Open an issue</a></div>
+          <div class="tag-row"><a class="tag" href="https://github.com/rtxfahim/FN-Launcher/issues" target="_blank" rel="noopener">Open an issue</a></div>
         </article>
         <article class="card">
           <h3>Ask in Discord</h3>
@@ -1172,6 +1135,30 @@ def build_404():
 """ + FOOTER
 
 
+def verify_site():
+    """Check committed static pages without regenerating them in CI."""
+    pages = [DOCS / name for name in
+             ("index.html", "features.html", "renderers.html", "screenshots.html", "install.html", "faq.html", "404.html")]
+    for page in pages:
+        if not page.is_file():
+            raise SystemExit(f"Missing public site page: {page}")
+        html = page.read_text(encoding="utf-8")
+        for stale in ("Aerix Launcher", "entitybrian", "FN LAUNCHER-launcher",
+                      "FN LAUNCHER-Launcher", "Aerix-Launcher", "assets/aerix-logo.png"):
+            if stale in html:
+                raise SystemExit(f"{page.name} contains stale public branding: {stale}")
+    index = (DOCS / "index.html").read_text(encoding="utf-8")
+    if "RTX FAHIM" not in index or "DERX SIFAT" not in index:
+        raise SystemExit("The home page must include both FN LAUNCHER team members.")
+    if "https://github.com/rtxfahim/FN-Launcher" not in index:
+        raise SystemExit("The public site must link to the FN LAUNCHER repository.")
+    if "file.fnlaunchr.top" not in index:
+        raise SystemExit("The public site must state the FN LAUNCHER application ID.")
+    if not (DOCS / "assets/fn-launcher-logo.jpg").is_file():
+        raise SystemExit("Missing FN LAUNCHER logo asset.")
+    print("FN LAUNCHER website verification passed.")
+
+
 def main():
     pages = {
         "index.html": build_index(),
@@ -1188,4 +1175,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--check" in sys.argv:
+        verify_site()
+    else:
+        main()
