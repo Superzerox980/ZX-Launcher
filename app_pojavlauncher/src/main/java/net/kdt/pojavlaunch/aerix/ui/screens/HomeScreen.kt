@@ -173,7 +173,8 @@ private class HomeActions(
     val instanceSelector: () -> Unit,
     val socials: () -> Unit,
     val discord: () -> Unit,
-    val hub: () -> Unit
+    val hub: () -> Unit,
+    val rxtSmp: () -> Unit
 )
 
 @Composable
@@ -214,20 +215,15 @@ fun HomeScreen(activity: FragmentActivity, navigate: (LauncherSection) -> Unit) 
         instanceSelector = { navigate(LauncherSection.INSTANCE_SELECTOR) },
         socials = { navigate(LauncherSection.SOCIALS) },
         discord = { PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes") },
-        hub = { PojavNavigator.openUrl(activity, "https://hub.fahimnodes.top") }
+        hub = { PojavNavigator.openUrl(activity, "https://hub.fahimnodes.top") },
+        rxtSmp = { PojavNavigator.openUrl(activity, "https://pay.rxtsmp.top") }
     )
 
-    val accent = FN_HOME_ORANGE
-    val taskCount = PojavTaskBridge.taskCount
-    val recent = remember(instances, selected) {
-        instances.filterNot { it == selected }.take(8).ifEmpty { instances.take(8) }
-    }
     FahimNodesHomeDashboard(
         selected = selected,
-        recent = recent,
-        accent = accent,
-        taskCount = taskCount,
-        actions = actions
+        instances = instances,
+        actions = actions,
+        navigate = navigate
     )
 }
 
@@ -287,165 +283,475 @@ private fun ClassicHomeDashboard(
  * FN LAUNCHER dashboard inspired by the supplied Fast Client reference:
  * a large character/launch hero, compact community cards, and recent profiles.
  */
+
 @Composable
 private fun FahimNodesHomeDashboard(
     selected: AerixInstance?,
-    recent: List<AerixInstance>,
-    accent: Color,
-    taskCount: Int,
-    actions: HomeActions
+    instances: List<AerixInstance>,
+    actions: HomeActions,
+    navigate: (LauncherSection) -> Unit
 ) {
     val account = PojavAccountBridge.current
-    val darkCanvas = Color(0xFF0A1017)
-    val panel = Color(0xFF141C25)
-    val softBorder = Color(0xFF293541)
+    val accent = FN_HOME_ORANGE
+    val canvas = Color(0xFF090E14)
+    val panel = Color(0xFF151C24)
+    val border = Color(0xFF2B3642)
 
-    Column(
-        modifier = Modifier.fillMaxSize().background(darkCanvas).padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+    Row(
+        modifier = Modifier.fillMaxSize().background(canvas)
     ) {
-        Row(
-            modifier = Modifier.weight(0.76f).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        HomeLeftNavigation(
+            selectedSection = LauncherSection.HOME,
+            onNavigate = navigate
+        )
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
         ) {
-            Surface(
-                modifier = Modifier.weight(0.69f).fillMaxHeight(),
-                shape = RoundedCornerShape(18.dp),
-                color = panel,
-                border = BorderStroke(1.dp, accent.copy(alpha = 0.42f))
+            Row(
+                modifier = Modifier.fillMaxWidth().height(42.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color(0xFF17232D), Color(0xFF0B1118), Color(0xFF111820))
-                            )
-                        )
-                        .padding(8.dp)
-                ) {
-                    HomeCharacterStage(
-                        selected = selected,
-                        actions = actions,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier.weight(0.31f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+                Image(
+                    painter = painterResource(R.drawable.fn_home_logo),
+                    contentDescription = "FN LAUNCHER Home Logo",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(36.dp)
+                )
+                Spacer(Modifier.width(9.dp))
+                Text(
+                    "FN LAUNCHER",
+                    color = Color.White,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.4.sp
+                )
+                Spacer(Modifier.weight(1f))
                 Surface(
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
-                    shape = RoundedCornerShape(13.dp),
-                    color = Color(0xFF1B2631),
-                    border = BorderStroke(1.dp, softBorder),
-                    onClick = actions.accounts
+                    modifier = Modifier.height(38.dp).clickable { actions.accounts() },
+                    shape = RoundedCornerShape(11.dp),
+                    color = Color(0xFF1A232D),
+                    border = BorderStroke(1.dp, border)
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Box(
-                            modifier = Modifier.size(30.dp).clip(CircleShape)
-                                .background(accent.copy(alpha = 0.18f)),
+                            modifier = Modifier.size(25.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("●", color = accent, fontSize = 16.sp)
+                            Icon(
+                                painter = painterResource(R.drawable.aerix_ic_person_outlined),
+                                contentDescription = null,
+                                tint = accent,
+                                modifier = Modifier.size(15.dp)
+                            )
                         }
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(verticalArrangement = Arrangement.Center) {
                             Text(
                                 account?.username ?: "Minecraft account",
                                 color = Color.White,
-                                fontSize = 12.sp,
+                                fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 if (account == null) "Sign in to play" else "Account connected",
-                                color = Color(0xFFAAB6C1),
-                                fontSize = 10.sp,
-                                maxLines = 1
+                                color = Color(0xFF9CAAB7),
+                                fontSize = 9.sp
                             )
                         }
-                        Text("⌄", color = Color.White, fontSize = 16.sp)
+                        Text("⌄", color = Color.White, fontSize = 15.sp)
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Column(
+                    modifier = Modifier.weight(0.72f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    FnHomeHero(
+                        selected = selected,
+                        instances = instances,
+                        actions = actions,
+                        modifier = Modifier.weight(0.70f).fillMaxWidth()
+                    )
+                    Row(
+                        modifier = Modifier.weight(0.30f).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(0.64f).fillMaxHeight(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            HomeSectionLabel("NEWS", "Updates and launcher tools")
+                            Row(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                HomeBannerCard(
+                                    title = "MY MUSIC",
+                                    subtitle = "Your music library",
+                                    iconRes = R.drawable.aerix_ic_music_note,
+                                    tint = Color(0xFFB65CE6),
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    onClick = actions.music
+                                )
+                                HomeBannerCard(
+                                    title = "DISCOVER",
+                                    subtitle = "Mods and versions",
+                                    iconRes = R.drawable.aerix_ic_search,
+                                    tint = Color(0xFF3BA7E8),
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    onClick = actions.explore
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier.weight(0.36f).fillMaxHeight(),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            HomeSectionLabel("FRIENDS", "Play together")
+                            HomeBannerCard(
+                                title = "Friends & Socials",
+                                subtitle = "Chats, friends and parties",
+                                iconRes = R.drawable.aerix_ic_people,
+                                tint = accent,
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                onClick = actions.socials
+                            )
+                        }
                     }
                 }
 
-                HomeBannerCard(
-                    title = "Discord",
-                    subtitle = "Join the FahimNodes community",
-                    iconRes = R.drawable.aerix_ic_link,
-                    tint = Color(0xFF6878F5),
-                    modifier = Modifier.fillMaxWidth().height(62.dp),
-                    onClick = actions.discord
-                )
-                HomeBannerCard(
-                    title = "FahimNodes Hub",
-                    subtitle = "Hosting, VPS and updates",
-                    iconRes = R.drawable.aerix_ic_public,
-                    tint = Color(0xFF20A56B),
-                    modifier = Modifier.fillMaxWidth().height(62.dp),
-                    onClick = actions.hub
-                )
-                RecentWorldsPanel(
-                    recent = recent,
-                    selected = selected,
-                    accent = accent,
-                    actions = actions,
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    lazy = true
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier.weight(0.24f).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Column(
-                modifier = Modifier.weight(0.69f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                HomeSectionLabel("NEWS & QUICK ACCESS", "Your launcher tools")
-                Row(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Column(
+                    modifier = Modifier.weight(0.28f).fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     HomeBannerCard(
-                        title = "MY MUSIC",
-                        subtitle = "Play your own audio files",
-                        iconRes = R.drawable.aerix_ic_music_note,
-                        tint = Color(0xFFB65CE6),
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        onClick = actions.music
+                        title = "Discord",
+                        subtitle = "Join the FahimNodes community",
+                        iconRes = R.drawable.aerix_ic_link,
+                        tint = Color(0xFF6477F5),
+                        modifier = Modifier.fillMaxWidth().height(65.dp),
+                        onClick = actions.discord
                     )
                     HomeBannerCard(
-                        title = "DISCOVER",
-                        subtitle = "Versions, loaders and mods",
-                        iconRes = R.drawable.aerix_ic_search,
-                        tint = Color(0xFF39A8E8),
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        onClick = actions.explore
+                        title = "Webstore",
+                        subtitle = "FahimNodes services",
+                        iconRes = R.drawable.aerix_ic_public,
+                        tint = Color(0xFF20A56B),
+                        modifier = Modifier.fillMaxWidth().height(65.dp),
+                        onClick = actions.hub
                     )
+                    HomeSectionLabel("PARTNERED SERVERS", null)
+                    HomeBannerCard(
+                        title = "RXT SMP",
+                        subtitle = "pay.rxtsmp.top",
+                        iconRes = R.drawable.aerix_ic_videogame_asset_outlined,
+                        tint = accent,
+                        modifier = Modifier.fillMaxWidth().height(66.dp),
+                        onClick = actions.rxtSmp
+                    )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        shape = RoundedCornerShape(15.dp),
+                        color = panel.copy(alpha = 0.72f),
+                        border = BorderStroke(1.dp, border)
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Text("FAHIMNODES", color = accent, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                            Text(
+                                "Performance-focused Minecraft hosting and tools for your community.",
+                                color = Color(0xFFBBC5CE),
+                                fontSize = 10.sp,
+                                lineHeight = 14.sp
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Text(
+                                "FROM FAHIMNODES TEAM",
+                                color = Color(0xFF8996A2),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
             }
-            Column(
-                modifier = Modifier.weight(0.31f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                HomeSectionLabel("FRIENDS", "Connect with other players")
-                HomeBannerCard(
-                    title = "Friends & Socials",
-                    subtitle = if (taskCount > 0) "$taskCount download task(s) active" else "Open chats and parties",
-                    iconRes = R.drawable.aerix_ic_link,
-                    tint = accent,
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    onClick = actions.socials
+        }
+    }
+}
+
+@Composable
+private fun HomeLeftNavigation(
+    selectedSection: LauncherSection,
+    onNavigate: (LauncherSection) -> Unit
+) {
+    val accent = FN_HOME_ORANGE
+    Column(
+        modifier = Modifier
+            .width(78.dp)
+            .fillMaxHeight()
+            .background(Color(0xFF0D141B))
+            .padding(horizontal = 8.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Spacer(Modifier.height(2.dp))
+        Image(
+            painter = painterResource(R.drawable.fn_home_logo),
+            contentDescription = "FahimNodes",
+            modifier = Modifier.size(36.dp),
+            contentScale = ContentScale.Fit
+        )
+        Spacer(Modifier.height(5.dp))
+        HomeRailItem("PLAY", R.drawable.aerix_ic_play_arrow_filled, true, accent) {
+            onNavigate(LauncherSection.HOME)
+        }
+        HomeRailItem("PROFILES", R.drawable.aerix_ic_photo_library_outlined, selectedSection == LauncherSection.LIBRARY, accent) {
+            onNavigate(LauncherSection.LIBRARY)
+        }
+        HomeRailItem("PARTNERS", R.drawable.aerix_ic_group_outlined, selectedSection == LauncherSection.SERVERS, accent) {
+            onNavigate(LauncherSection.SERVERS)
+        }
+        HomeRailItem("STORE", R.drawable.aerix_ic_public, selectedSection == LauncherSection.OTHER_RELEASES, accent) {
+            onNavigate(LauncherSection.OTHER_RELEASES)
+        }
+        Spacer(Modifier.weight(1f))
+        HomeRailItem("SETTINGS", R.drawable.aerix_ic_settings_filled, selectedSection == LauncherSection.SETTINGS, accent) {
+            onNavigate(LauncherSection.SETTINGS)
+        }
+    }
+}
+
+@Composable
+private fun HomeRailItem(
+    label: String,
+    iconRes: Int,
+    selected: Boolean,
+    accent: Color,
+    onClick: () -> Unit
+) {
+    val bg = if (selected) Color(0xFF202A34) else Color.Transparent
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(61.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(bg)
+            .clickable(onClick = onClick)
+            .padding(vertical = 7.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = label,
+            tint = if (selected) accent else Color(0xFFE8EDF1),
+            modifier = Modifier.size(22.dp)
+        )
+        Text(
+            label,
+            color = if (selected) accent else Color(0xFFE0E6EB),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun FnHomeHero(
+    selected: AerixInstance?,
+    instances: List<AerixInstance>,
+    actions: HomeActions,
+    modifier: Modifier = Modifier
+) {
+    val account = PojavAccountBridge.current
+    val accent = FN_HOME_ORANGE
+    var showProfileMenu by remember { mutableStateOf(false) }
+    val versionLabel = remember(selected) {
+        selected?.let { instanceVersionLabel(it.versionId, "Vanilla") } ?: "Choose a Minecraft profile"
+    }
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(17.dp),
+        color = Color(0xFF111820),
+        border = BorderStroke(1.dp, Color(0xFF35414C))
+    ) {
+        Box(Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(R.drawable.server_scene_nether),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        listOf(Color.Black.copy(alpha = 0.34f), Color.Black.copy(alpha = 0.58f), Color.Black.copy(alpha = 0.80f))
+                    )
                 )
+            )
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 11.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(9.dp),
+                    color = Color.Black.copy(alpha = 0.68f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
+                ) {
+                    Text(
+                        account?.username ?: "ADD YOUR MINECRAFT ACCOUNT",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 15.dp, vertical = 7.dp)
+                    )
+                }
+
+                Box(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AerixSkinPreview3D(
+                        account = account,
+                        azimuth = 0,
+                        interactionEnabled = false,
+                        useClientCape = true,
+                        showOfficialCape = true,
+                        animationName = "NewIdle",
+                        cameraDistance = 48,
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 1.dp)
+                    )
+                }
+
+                Text(
+                    selected?.name ?: "SELECT A PROFILE",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    versionLabel,
+                    color = Color(0xFFFFC080),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Surface(
+                        modifier = Modifier.width(280.dp).height(54.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = accent,
+                        contentColor = Color.White,
+                        onClick = if (selected != null) actions.play else actions.create
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text("LAUNCH GAME", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            Text(versionLabel, fontSize = 10.sp, color = Color.White.copy(alpha = 0.88f), maxLines = 1)
+                        }
+                    }
+                    Box {
+                        Surface(
+                            modifier = Modifier.width(40.dp).height(54.dp),
+                            shape = RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp),
+                            color = Color(0xFFCA6A08),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.20f)),
+                            onClick = { showProfileMenu = true }
+                        ) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("⌄", color = Color.White, fontSize = 20.sp)
+                            }
+                        }
+                        DropdownMenu(
+                            expanded = showProfileMenu,
+                            onDismissRequest = { showProfileMenu = false }
+                        ) {
+                            instances.forEach { instance ->
+                                DropdownMenuItem(
+                                    text = { Text(instance.name, maxLines = 1) },
+                                    onClick = {
+                                        actions.select(instance)
+                                        showProfileMenu = false
+                                    }
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text("+ Add a Profile") },
+                                onClick = {
+                                    showProfileMenu = false
+                                    actions.create()
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    repeat(3) { index ->
+                        val profile = instances.getOrNull(index)
+                        Surface(
+                            modifier = Modifier.weight(1f).height(51.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color.Black.copy(alpha = 0.64f),
+                            border = BorderStroke(
+                                1.dp,
+                                if (profile != null && profile == selected) accent else Color.White.copy(alpha = 0.16f)
+                            ),
+                            onClick = {
+                                if (profile != null) actions.select(profile) else actions.create()
+                            }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                if (profile == null) {
+                                    Icon(R.drawable.aerix_ic_add.let { painterResource(it) }, contentDescription = null, tint = Color.White, modifier = Modifier.size(17.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Add a Profile", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                } else {
+                                    AerixImageWell(
+                                        image = profile.icon,
+                                        fallback = R.drawable.aerix_ic_videogame_asset_outlined,
+                                        size = 27.dp,
+                                        radius = AerixRadii.controlSmall
+                                    )
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(profile.name, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -504,7 +810,6 @@ private fun HomeBannerCard(
         }
     }
 }
-
 /** The Clean skin's home: the 360° character is the hero, with instance selection and Play
  * directly below it. Everything else lives in the utility rails and their destinations. The Premium
  * skin renders [ClassicHomeDashboard] instead - see [HomeScreen]. */
