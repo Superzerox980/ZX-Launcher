@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -113,6 +114,7 @@ import java.net.URLEncoder
 import net.kdt.pojavlaunch.R
 import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.aerix.bridge.AerixAccount
+import net.kdt.pojavlaunch.aerix.bridge.AerixOwnedCape
 import net.kdt.pojavlaunch.aerix.bridge.AerixSkinPreset
 import net.kdt.pojavlaunch.aerix.bridge.PojavAccountBridge
 import net.kdt.pojavlaunch.aerix.bridge.PojavAuthBridge
@@ -145,6 +147,13 @@ fun AccountsScreen(activity: FragmentActivity) {
     var offlineUsername by remember { mutableStateOf("") }
     var skinPickerAccount by remember { mutableStateOf<AerixAccount?>(null) }
     var pendingSkinUri by remember { mutableStateOf<Pair<AerixAccount, Uri>?>(null) }
+    var appearanceMenuAccount by remember { mutableStateOf<AerixAccount?>(null) }
+    var capePickerAccount by remember { mutableStateOf<AerixAccount?>(null) }
+    var ownedCapeDialogAccount by remember { mutableStateOf<AerixAccount?>(null) }
+    var ownedCapeEntries by remember { mutableStateOf<List<AerixOwnedCape>>(emptyList()) }
+    var ownedCapeLoading by remember { mutableStateOf(false) }
+    var ownedCapeError by remember { mutableStateOf<String?>(null) }
+    var capeActionLoading by remember { mutableStateOf(false) }
 
     val skinFilePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -158,14 +167,107 @@ fun AccountsScreen(activity: FragmentActivity) {
     val capeFilePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
-        val target = current ?: accounts.firstOrNull()
+        val target = capePickerAccount ?: current ?: accounts.firstOrNull()
+        capePickerAccount = null
         if (uri != null && target != null) {
-            if (PojavAccountBridge.hasPremiumMinecraftProfile(target)) {
-                PojavAccountBridge.equipCapeFromUri(activity, target, uri)
+            if (target.authType == AuthType.MICROSOFT) {
+                Toast.makeText(activity, "Choose an owned Microsoft cape from the cape list.", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(activity, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+                PojavAccountBridge.equipCapeFromUri(activity, target, uri)
             }
         }
+    }
+
+    fun openCapeManager(target: AerixAccount) {
+        if (target.authType == AuthType.MICROSOFT) {
+            ownedCapeDialogAccount = target
+            ownedCapeEntries = emptyList()
+            ownedCapeError = null
+            ownedCapeLoading = true
+            PojavAccountBridge.loadOwnedCapes(activity, target) { capes, error ->
+                ownedCapeEntries = capes
+                ownedCapeError = error
+                ownedCapeLoading = false
+            }
+        } else {
+            capePickerAccount = target
+            runCatching {
+                capeFilePicker.launch(arrayOf("image/png", "image/*"))
+            }.onFailure {
+                capePickerAccount = null
+                Toast.makeText(activity, "Unable to open file picker", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    if (appearanceMenuAccount != null) {
+        val target = appearanceMenuAccount!!
+        AlertDialog(
+            onDismissRequest = { appearanceMenuAccount = null },
+            containerColor = AerixSurface.panelRaised,
+            title = { Text("Change Skin or Cape", color = Color.White) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(target.username + " • " + if (target.authType == AuthType.MICROSOFT) "Microsoft" else "Offline / Auth Server",
+                        color = AerixSurface.textSecondary)
+                    Button(
+                        onClick = {
+                            appearanceMenuAccount = null
+                            skinPickerAccount = target
+                            runCatching {
+                                skinFilePicker.launch(arrayOf("image/png", "image/*"))
+                            }.onFailure {
+                                Toast.makeText(activity, "Unable to open file picker", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Change Skin") }
+                    OutlinedButton(
+                        onClick = {
+                            appearanceMenuAccount = null
+                            openCapeManager(target)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Change Cape") }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { appearanceMenuAccount = null }) {
+                    Text("Close", color = AerixSurface.textSecondary)
+                }
+            }
+        )
+    }
+
+    ownedCapeDialogAccount?.let { target ->
+        OwnedCapePickerDialog(
+            account = target,
+            capes = ownedCapeEntries,
+            loading = ownedCapeLoading,
+            actionLoading = capeActionLoading,
+            error = ownedCapeError,
+            onDismiss = { ownedCapeDialogAccount = null },
+            onRefresh = {
+                ownedCapeLoading = true
+                ownedCapeError = null
+                PojavAccountBridge.loadOwnedCapes(activity, target) { capes, error ->
+                    ownedCapeEntries = capes
+                    ownedCapeError = error
+                    ownedCapeLoading = false
+                }
+            },
+            onSelect = { capeId ->
+                capeActionLoading = true
+                PojavAccountBridge.equipOwnedCape(activity, target, capeId) { ok, error ->
+                    capeActionLoading = false
+                    if (ok) {
+                        ownedCapeDialogAccount = null
+                    } else {
+                        ownedCapeError = error ?: "Could not change this account's cape."
+                    }
+                }
+            }
+        )
     }
 
     if (showOfflineDialog) {
@@ -330,17 +432,11 @@ fun AccountsScreen(activity: FragmentActivity) {
                     text = "Equip Cape",
                     highlighted = true,
                     onClick = {
-                        val target = current ?: accounts.firstOrNull()
+                        val target = current
                         if (target == null) {
-                            Toast.makeText(activity, "Add or select an account first", Toast.LENGTH_SHORT).show()
-                        } else if (!PojavAccountBridge.hasPremiumMinecraftProfile(target)) {
-                            Toast.makeText(activity, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(activity, "Select an account first", Toast.LENGTH_SHORT).show()
                         } else {
-                            runCatching {
-                                capeFilePicker.launch(arrayOf("image/png", "image/*"))
-                            }.onFailure {
-                                Toast.makeText(activity, "Unable to open file picker", Toast.LENGTH_SHORT).show()
-                            }
+                            openCapeManager(target)
                         }
                     }
                 )
@@ -381,14 +477,7 @@ fun AccountsScreen(activity: FragmentActivity) {
                             isCurrent = isCurrent,
                             onSelect = { PojavAccountBridge.select(account) },
                             onOpenWardrobe = { PojavAccountBridge.openDetail(account) },
-                            onChangeSkin = {
-                                skinPickerAccount = account
-                                runCatching {
-                                    skinFilePicker.launch(arrayOf("image/png", "image/*"))
-                                }.onFailure {
-                                    Toast.makeText(activity, "Unable to open file picker", Toast.LENGTH_SHORT).show()
-                                }
-                            },
+                            onChangeAppearance = { PojavAccountBridge.select(account); appearanceMenuAccount = account },
                             onRefresh = {
                                 if (account.authType.requiresLogin()) {
                                     PojavAccountBridge.forceRefresh(account)
@@ -459,7 +548,7 @@ private fun MiraiAccountItemRow(
     isCurrent: Boolean,
     onSelect: () -> Unit,
     onOpenWardrobe: () -> Unit,
-    onChangeSkin: () -> Unit,
+    onChangeAppearance: () -> Unit,
     onRefresh: () -> Unit,
     onCopyUuid: () -> Unit,
     onDelete: () -> Unit
@@ -520,10 +609,10 @@ private fun MiraiAccountItemRow(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onChangeSkin) {
+                IconButton(onClick = onChangeAppearance) {
                     Icon(
                         painter = painterResource(R.drawable.aerix_ic_styler_outlined),
-                        contentDescription = "Equip Skin from Storage",
+                        contentDescription = "Change Skin or Cape",
                         tint = Color.White,
                         modifier = Modifier.size(22.dp)
                     )
@@ -1018,10 +1107,10 @@ private fun AccountSkinWardrobeView(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            if (PojavAccountBridge.hasPremiumMinecraftProfile(account)) {
-                PojavAccountBridge.equipCapeFromUri(activity, account, uri)
+            if (account.authType == AuthType.MICROSOFT) {
+                Toast.makeText(activity, "Use the account hanger menu to choose an owned Microsoft cape.", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(activity, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+                PojavAccountBridge.equipCapeFromUri(activity, account, uri)
             }
         }
     }
@@ -1035,8 +1124,8 @@ private fun AccountSkinWardrobeView(
     }
 
     fun launchCapePicker() {
-        if (!PojavAccountBridge.hasPremiumMinecraftProfile(account)) {
-            Toast.makeText(activity, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+        if (account.authType == AuthType.MICROSOFT) {
+            Toast.makeText(activity, "Use the account hanger menu to choose an owned Microsoft cape.", Toast.LENGTH_LONG).show()
             return
         }
         runCatching {
@@ -1645,9 +1734,9 @@ private fun AccountSkinWardrobeView(
                         )
                     }
 
-                    if (!PojavAccountBridge.hasPremiumMinecraftProfile(account)) {
+                    if (account.authType == AuthType.MICROSOFT) {
                         Text(
-                            text = "Cape change is available after adding a premium Microsoft Minecraft account.",
+                            text = "Use the hanger icon on this account to equip one of its owned Microsoft capes.",
                             color = AerixSurface.textSecondary,
                             style = MaterialTheme.typography.labelSmall
                         )
@@ -1689,7 +1778,7 @@ private fun AccountSkinWardrobeView(
                         ) {
                             OutlinedButton(
                                 onClick = { launchCapePicker() },
-                                enabled = PojavAccountBridge.hasPremiumMinecraftProfile(account),
+                                enabled = account.authType != AuthType.MICROSOFT,
                                 shape = RoundedCornerShape(12.dp),
                                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
                                 colors = ButtonDefaults.outlinedButtonColors(
@@ -1708,7 +1797,7 @@ private fun AccountSkinWardrobeView(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Equip Cape (.png)",
+                                    text = "Import Cape (.png)",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -1747,7 +1836,10 @@ private fun AccountSkinWardrobeView(
                             }
                         }
                         Text(
-                            text = "Custom capes are stored on this device and applied only in supported FN LAUNCHER sessions. This does not upload a cape to your Microsoft / Mojang profile or guarantee that other players can see it online.",
+                            text = if (account.authType == AuthType.MICROSOFT)
+                                "Microsoft capes are changed on the account profile. Imported local capes are not uploaded to Microsoft."
+                            else
+                                "Custom capes are stored for this account on this device and are shown in supported local/offline game sessions.",
                             color = AerixSurface.textMuted,
                             style = MaterialTheme.typography.labelSmall
                         )
@@ -1958,5 +2050,143 @@ private fun CardTextAction(text: String, color: Color, onClick: () -> Unit) {
             .clip(CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = AerixSpacing.smPlus, vertical = AerixSpacing.xs)
+    )
+}
+
+
+@Composable
+private fun OwnedCapePickerDialog(
+    account: AerixAccount,
+    capes: List<AerixOwnedCape>,
+    loading: Boolean,
+    actionLoading: Boolean,
+    error: String?,
+    onDismiss: () -> Unit,
+    onRefresh: () -> Unit,
+    onSelect: (String?) -> Unit
+) {
+    val accent = AerixThemeManager.currentAccent()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = AerixSurface.panelRaised,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("Choose your cape", color = Color.White, fontWeight = FontWeight.Bold)
+                Text(account.username + " • Owned Capes", color = AerixSurface.textSecondary,
+                    style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 430.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (loading) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = accent)
+                    }
+                } else {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().clickable(enabled = !actionLoading) { onSelect(null) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(0xFF242424),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("No Cape", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Text("Remove active cape", color = AerixSurface.textSecondary,
+                                style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    capes.forEach { cape ->
+                        Surface(
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = !actionLoading) {
+                                onSelect(cape.id)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color(0xFF242424),
+                            border = BorderStroke(
+                                if (cape.active) 1.5.dp else 1.dp,
+                                if (cape.active) accent else Color.White.copy(alpha = 0.14f)
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                if (cape.preview != null) {
+                                    Image(
+                                        bitmap = cape.preview,
+                                        contentDescription = cape.name,
+                                        modifier = Modifier.size(width = 46.dp, height = 58.dp),
+                                        contentScale = ContentScale.Fit,
+                                        filterQuality = FilterQuality.None
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier.size(width = 46.dp, height = 58.dp)
+                                            .background(Color(0xFF111111), RoundedCornerShape(6.dp)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.aerix_ic_style_outlined),
+                                            contentDescription = null,
+                                            tint = accent,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(cape.name, color = Color.White, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        if (cape.active) "Currently equipped" else "Owned by this account",
+                                        color = if (cape.active) accent else AerixSurface.textSecondary,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                                if (cape.active) {
+                                    Text("ACTIVE", color = accent, style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                    if (capes.isEmpty() && error == null) {
+                        Text("No owned capes were returned for this Microsoft account.",
+                            color = AerixSurface.textSecondary,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (error != null) {
+                    Text(error, color = AerixSurface.danger, style = MaterialTheme.typography.bodySmall)
+                }
+                if (!loading) {
+                    TextButton(onClick = onRefresh, enabled = !actionLoading) {
+                        Text("Refresh owned capes", color = accent)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Close", color = AerixSurface.textSecondary)
+            }
+        },
+        dismissButton = {
+            if (actionLoading) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), color = accent)
+            }
+        }
     )
 }

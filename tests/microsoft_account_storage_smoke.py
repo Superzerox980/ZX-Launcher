@@ -44,6 +44,12 @@ assert 'android:allowBackup="false"' in manifest
 # the normal launch path does not request a fresh interactive login.
 assert "System.currentTimeMillis() > refreshed.expiresAt" in bridge
 assert "authType.createAuth().refreshAccount(this, refreshed)" in bridge
+# Skin uploads and owned-cape management reuse the saved Microsoft session.
+assert '"/minecraft/profile/skins"' in bridge
+assert '"/minecraft/profile/capes/active"' in bridge
+assert "fun loadOwnedCapes(" in bridge and "fun equipOwnedCape(" in bridge
+assert "uploadMicrosoftSkin(freshAccount" in bridge
+assert "fun freshMicrosoftAccount(" in bridge
 # PLAY refreshes expired Microsoft/Ely.by/Aerix sessions before starting Minecraft.
 assert "accountRefreshPending" in launch
 assert "authType.requiresLogin()" in launch

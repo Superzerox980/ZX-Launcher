@@ -53,9 +53,12 @@ import net.kdt.pojavlaunch.extra.ExtraCore
 import net.kdt.pojavlaunch.extra.ExtraListener
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper
 import java.io.File
+import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /** One row of the Aerix account list. [source] is the untouched Pojav Account. */
 class AerixAccount(
@@ -77,6 +80,14 @@ class AerixSkinPreset(
     val id: String,
     val name: String,
     val file: File?,
+    val preview: ImageBitmap?
+)
+
+/** A cape already owned by the signed-in Microsoft Minecraft profile. */
+class AerixOwnedCape(
+    val id: String,
+    val name: String,
+    val active: Boolean,
     val preview: ImageBitmap?
 )
 
@@ -786,45 +797,58 @@ object PojavAccountBridge : LoginListener {
         onDone: (Boolean) -> Unit = {}
     ) {
         val appCtx = context.applicationContext
-        PojavApplication.sExecutorService.execute {
+        Thread({
             val result = runCatching {
                 val rawBytes = appCtx.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                     ?: return@runCatching false
                 val rawDecoded = BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.size)
                     ?: return@runCatching false
                 val normalized = normalizeSkinPng(rawDecoded)
+                if (account.authType == AuthType.MICROSOFT && normalized == null) {
+                    rawDecoded.recycle()
+                    return@runCatching false
+                }
                 val (bytes, decoded) = if (normalized != null) {
                     rawDecoded.recycle()
                     normalized
                 } else {
                     rawBytes to rawDecoded
                 }
-                val displayName = queryDisplayName(appCtx, uri)
-                    ?.removeSuffix(".png")
-                    ?.replace(Regex("[^A-Za-z0-9 _-]"), "")
-                    ?.trim()
-                    ?.takeIf { it.isNotEmpty() }
-                    ?: "Skin_${System.currentTimeMillis() % 10000}"
-                val savedFile = File(skinsDirectory(), "$displayName.png")
-                savedFile.writeBytes(bytes)
-                applySkinBytesToAccount(appCtx, account.source, bytes, decoded, savedFile.nameWithoutExtension)
-                decoded.recycle()
-                if (Accounts.getCurrent() == null || selectedIndex < 0) {
-                    Accounts.setCurrent(account.source)
+                try {
+                    val displayName = queryDisplayName(appCtx, uri)
+                        ?.removeSuffix(".png")
+                        ?.replace(Regex("[^A-Za-z0-9 _-]"), "")
+                        ?.trim()
+                        ?.takeIf { it.isNotEmpty() }
+                        ?: "Skin_" + (System.currentTimeMillis() % 10000)
+                    val savedFile = File(skinsDirectory(), "$displayName.png")
+                    savedFile.writeBytes(bytes)
+                    if (account.authType == AuthType.MICROSOFT) {
+                        val freshAccount = freshMicrosoftAccount(account.source)
+                        uploadMicrosoftSkin(freshAccount, bytes, isSlimModelFor(appCtx, account.source))
+                        cacheMicrosoftSkinPreview(appCtx, account.source, bytes, decoded)
+                    } else {
+                        applySkinBytesToAccount(appCtx, account.source, bytes, decoded, savedFile.nameWithoutExtension)
+                    }
+                    if (Accounts.getCurrent() == null || selectedIndex < 0) {
+                        Accounts.setCurrent(account.source)
+                    }
+                    true
+                } finally {
+                    decoded.recycle()
                 }
-                true
             }.getOrDefault(false)
             Tools.runOnUiThread {
                 if (result) {
                     wardrobeRevision++
                     reload()
-                    Toast.makeText(appCtx, "Skin equipped for ${account.username}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(appCtx, "Skin equipped for " + account.username, Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(appCtx, "Unable to read .png skin file", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(appCtx, "Unable to apply this PNG skin. Check the file and connection.", Toast.LENGTH_LONG).show()
                 }
                 onDone(result)
             }
-        }
+        }, "FNSkinUpload").start()
     }
 
     fun equipSkinPreset(
@@ -978,14 +1002,248 @@ object PojavAccountBridge : LoginListener {
             uuid.any { it != '0' }
     }
 
+    /**
+     * Reuse the saved Microsoft refresh token when the Minecraft access token has expired.
+     * The UI never asks the player to sign in again for normal skin/cape changes.
+     */
+    private fun freshMicrosoftAccount(account: Account): Account {
+        val latest = account.reload() ?: account
+        val token = latest.accessToken.orEmpty()
+        if (token.isNotBlank() && token != "0" &&
+            latest.expiresAt > System.currentTimeMillis() + 60_000L
+        ) return latest
+
+        val latch = CountDownLatch(1)
+        var refreshed: Account? = null
+        var failure: Throwable? = null
+        val authType = latest.authType ?: AuthType.MICROSOFT
+        authType.createAuth().refreshAccount(object : LoginListener {
+            override fun onLoginDone(account: Account) {
+                refreshed = account
+                latch.countDown()
+            }
+            override fun onLoginError(errorMessage: Throwable) {
+                failure = errorMessage
+                latch.countDown()
+            }
+            override fun onLoginProgress(step: Int) = Unit
+            override fun setMaxLoginProgress(max: Int) = Unit
+        }, latest)
+
+        if (!latch.await(45, TimeUnit.SECONDS)) {
+            throw IOException("Microsoft session refresh timed out. Please try again.")
+        }
+        failure?.let { throw IOException("Unable to refresh the saved Microsoft session.", it) }
+        return refreshed ?: latest.reload()
+            ?: throw IOException("The saved Microsoft account could not be loaded.")
+    }
+
+    /** Authenticated request to the Minecraft Java profile API. */
+    private fun minecraftProfileRequest(
+        account: Account,
+        method: String,
+        body: ByteArray? = null,
+        contentType: String? = null,
+        profilePath: String = "/minecraft/profile"
+    ): ByteArray {
+        val token = account.accessToken?.takeIf { it.isNotBlank() && it != "0" }
+            ?: throw IOException("This Microsoft account has no Minecraft access token.")
+        val connection = (java.net.URL("https://api.minecraftservices.com" + profilePath).openConnection()
+            as java.net.HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = 12_000
+            readTimeout = 20_000
+            useCaches = false
+            setRequestProperty("Accept", "application/json")
+            setRequestProperty("Authorization", "Bearer $token")
+            if (body != null) {
+                doOutput = true
+                setRequestProperty("Content-Type", contentType ?: "application/json")
+            }
+        }
+        val responseCode: Int
+        val responseBytes: ByteArray
+        try {
+            if (body != null) connection.outputStream.use { it.write(body) }
+            responseCode = connection.responseCode
+            val stream = if (responseCode in 200..299) connection.inputStream else connection.errorStream
+            responseBytes = stream?.use { it.readBytes() } ?: ByteArray(0)
+        } finally {
+            connection.disconnect()
+        }
+        if (responseCode !in 200..299) {
+            val detail = runCatching {
+                val json = com.google.gson.JsonParser.parseString(
+                    String(responseBytes, Charsets.UTF_8)
+                ).asJsonObject
+                json.get("errorMessage")?.asString ?: json.get("error")?.asString
+            }.getOrNull()
+            throw IOException(detail?.take(120) ?: "Minecraft profile request failed (HTTP $responseCode).")
+        }
+        return responseBytes
+    }
+
+    private fun uploadMicrosoftSkin(account: Account, pngBytes: ByteArray, slim: Boolean) {
+        if (pngBytes.size > 2 * 1024 * 1024) {
+            throw IOException("The skin image is too large. Choose a standard PNG skin.")
+        }
+        val boundary = "FNLauncher-" + UUID.randomUUID().toString()
+        val body = ByteArrayOutputStream()
+        fun writePart(value: String) {
+            body.write(value.toByteArray(Charsets.UTF_8))
+        }
+        writePart("--" + boundary + "\r\n")
+        writePart("Content-Disposition: form-data; name=\"variant\"\r\n\r\n")
+        writePart(if (slim) "slim\r\n" else "classic\r\n")
+        writePart("--" + boundary + "\r\n")
+        writePart("Content-Disposition: form-data; name=\"file\"; filename=\"skin.png\"\r\n")
+        writePart("Content-Type: image/png\r\n\r\n")
+        body.write(pngBytes)
+        writePart("\r\n--" + boundary + "--\r\n")
+        minecraftProfileRequest(
+            account,
+            "POST",
+            body.toByteArray(),
+            "multipart/form-data; boundary=" + boundary,
+            "/minecraft/profile/skins"
+        )
+    }
+
+    private fun cacheMicrosoftSkinPreview(
+        context: Context,
+        account: Account,
+        bytes: ByteArray,
+        decoded: Bitmap
+    ) {
+        val cache = File(Tools.DIR_CACHE, "aerix-skin-" + safeAccountTag(account) + ".png")
+        cache.parentFile?.mkdirs()
+        cache.writeBytes(bytes)
+        // Do not keep a local override: the Microsoft profile is now the source of truth.
+        customSkinFile(account).delete()
+        customCapeFile(account).delete()
+        val face = renderSkinFace(decoded)
+        if (face != null) {
+            val faceFile = customFaceFile(account)
+            faceFile.parentFile?.mkdirs()
+            FileOutputStream(faceFile).use { face.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            face.recycle()
+        }
+        saveActivePresetId(context, account, "default")
+    }
+
+    /** Loads the capes returned by this Microsoft account's own Minecraft profile. */
+    fun loadOwnedCapes(
+        context: Context,
+        account: AerixAccount,
+        onDone: (List<AerixOwnedCape>, String?) -> Unit
+    ) {
+        if (!hasPremiumMinecraftProfile(account)) {
+            Tools.runOnUiThread {
+                onDone(emptyList(), "A signed-in Microsoft Minecraft profile is required.")
+            }
+            return
+        }
+        Thread({
+            val result = runCatching {
+                val fresh = freshMicrosoftAccount(account.source)
+                val profileBytes = minecraftProfileRequest(fresh, "GET")
+                val profile = com.google.gson.JsonParser.parseString(
+                    String(profileBytes, Charsets.UTF_8)
+                ).asJsonObject
+                val list = profile.getAsJsonArray("capes") ?: com.google.gson.JsonArray()
+                list.mapNotNull { element ->
+                    runCatching {
+                        val cape = element.asJsonObject
+                        val id = cape.get("id")?.asString?.takeIf { it.isNotBlank() }
+                            ?: return@runCatching null
+                        val alias = cape.get("alias")?.asString?.takeIf { it.isNotBlank() }
+                            ?: "Minecraft Cape"
+                        val url = cape.get("url")?.asString.orEmpty()
+                        val safeUrl = runCatching {
+                            val parsed = java.net.URI(url)
+                            url.takeIf { parsed.scheme == "https" && parsed.host == "textures.minecraft.net" }
+                        }.getOrNull()
+                        val preview = safeUrl?.let { imageUrl ->
+                            val bytes = downloadBytesFollowingRedirects(imageUrl)
+                                ?.takeIf { it.size <= 2 * 1024 * 1024 }
+                            bytes?.let { raw ->
+                                BitmapFactory.decodeByteArray(raw, 0, raw.size)?.asImageBitmap()
+                            }
+                        }
+                        AerixOwnedCape(
+                            id = id,
+                            name = alias,
+                            active = cape.get("state")?.asString.equals("ACTIVE", ignoreCase = true),
+                            preview = preview
+                        )
+                    }.getOrNull()
+                }
+            }
+            Tools.runOnUiThread {
+                result.onSuccess { capes ->
+                    reload()
+                    onDone(capes, null)
+                }.onFailure { error ->
+                    onDone(emptyList(), error.message ?: "Unable to load this account's owned capes.")
+                }
+            }
+        }, "FNOwnedCapes").start()
+    }
+
+    /** Equip one of the capes owned by the Microsoft account; null removes the active cape. */
+    fun equipOwnedCape(
+        context: Context,
+        account: AerixAccount,
+        capeId: String?,
+        onDone: (Boolean, String?) -> Unit
+    ) {
+        if (!hasPremiumMinecraftProfile(account)) {
+            Tools.runOnUiThread { onDone(false, "A signed-in Microsoft Minecraft profile is required.") }
+            return
+        }
+        val appCtx = context.applicationContext
+        Thread({
+            val result = runCatching {
+                val fresh = freshMicrosoftAccount(account.source)
+                if (capeId == null) {
+                    minecraftProfileRequest(
+                        fresh, "DELETE", profilePath = "/minecraft/profile/capes/active"
+                    )
+                } else {
+                    val body = com.google.gson.JsonObject().apply { addProperty("capeId", capeId) }
+                        .toString().toByteArray(Charsets.UTF_8)
+                    minecraftProfileRequest(
+                        fresh, "PUT", body, "application/json", "/minecraft/profile/capes/active"
+                    )
+                }
+                customCapeFile(account.source).delete()
+                true
+            }
+            Tools.runOnUiThread {
+                val ok = result.getOrDefault(false)
+                if (ok) {
+                    wardrobeRevision++
+                    reload()
+                    Toast.makeText(
+                        appCtx,
+                        if (capeId == null) "Cape removed from " + account.username
+                        else "Cape equipped for " + account.username,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                onDone(ok, result.exceptionOrNull()?.message)
+            }
+        }, "FNMinecraftCape").start()
+    }
+
     fun equipCapeFromUri(
         context: Context,
         account: AerixAccount,
         uri: Uri,
         onDone: (Boolean) -> Unit = {}
     ) {
-        if (!hasPremiumMinecraftProfile(account)) {
-            Toast.makeText(context, "Cape changes require a premium Microsoft Minecraft account.", Toast.LENGTH_LONG).show()
+        if (account.authType == AuthType.MICROSOFT) {
+            Toast.makeText(context, "Choose one of this Microsoft account's owned capes instead.", Toast.LENGTH_LONG).show()
             onDone(false)
             return
         }

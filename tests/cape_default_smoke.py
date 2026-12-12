@@ -53,8 +53,12 @@ check('val spec = effectiveCapeSpec() ?: return@runCatching null' in cosmetics,
 # 3. The cape handed to the game must be the player's own when they equipped none.
 check('AerixClientCosmetics.resolveInGameCapeBytes(context)' in skin_server,
       "the skin server reads the launcher's cape choice")
-check('} else {\n            net.kdt.pojavlaunch.aerix.client.AerixClientCosmetics.resolveInGameCapeBytes(context)\n        }' in skin_server,
-      "the launcher's cape is used only when the account has no imported cape of its own")
+check('val isMicrosoft = authType == AuthType.MICROSOFT' in skin_server,
+      "Microsoft accounts must be handled separately from local cape files")
+check('val capeBytes = if (isMicrosoft)' in skin_server,
+      "Microsoft profile capes must stay authoritative in game")
+check('net.kdt.pojavlaunch.aerix.client.AerixClientCosmetics.resolveInGameCapeBytes(context)' in skin_server,
+      "local accounts may use the equipped launcher cape when they have no account cape file")
 
 # 4. Stale frames from a previous choice must be cleared, or the mod keeps drawing them.
 check('framesDir.listFiles()?.forEach { it.delete() }' in cosmetics,

@@ -152,13 +152,15 @@ object AerixSkinServer {
 
         val skinFile = PojavAccountBridge.customSkinFile(account)
         val capeFile = PojavAccountBridge.customCapeFile(account)
-        val rawSkinBytes = if (skinFile.isFile && skinFile.length() > 0) skinFile.readBytes() else null
+        // Microsoft profiles already own their authoritative Mojang skin and cape. Do not let
+        // a local wardrobe file or the launcher's default cape override those account cosmetics.
+        val isMicrosoft = authType == AuthType.MICROSOFT
+        val rawSkinBytes = if (!isMicrosoft && skinFile.isFile && skinFile.length() > 0) skinFile.readBytes() else null
         val normalizedSkin = rawSkinBytes?.let { PojavAccountBridge.normalizeSkinBytesForGame(it) }
-        // The launcher's own animated cape is served whenever the account has no imported cape file
-        // of its own. This only runs for local accounts - every auth provider with its own injector URL
-        // returned above - so it cannot override a genuine Mojang cape.
         val skinBytes = normalizedSkin
-        val capeBytes = if (capeFile.isFile && capeFile.length() > 0) {
+        val capeBytes = if (isMicrosoft) {
+            null
+        } else if (capeFile.isFile && capeFile.length() > 0) {
             capeFile.readBytes()
         } else {
             net.kdt.pojavlaunch.aerix.client.AerixClientCosmetics.resolveInGameCapeBytes(context)
