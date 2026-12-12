@@ -15,10 +15,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.res.Configuration;
+import android.hardware.input.InputManager;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.IBinder;
 import android.content.SharedPreferences;
 import android.os.ResultReceiver;
@@ -129,6 +132,24 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
      */
     private float mRequestedRefreshHz = 0f;
     private ControlLayout mControlLayout;
+    private InputManager mInputManager;
+    private boolean mInputDeviceListenerRegistered;
+    private boolean mExternalKeyboardOrMouseConnected;
+    private boolean mControlsHiddenByHardware;
+    private boolean mControlsVisibleBeforeHardware = true;
+    private long mHardwareControlsVisibilityGeneration;
+    private final InputManager.InputDeviceListener mInputDeviceListener =
+            new InputManager.InputDeviceListener() {
+                @Override public void onInputDeviceAdded(int deviceId) {
+                    refreshAutoTouchControlsForHardware();
+                }
+                @Override public void onInputDeviceRemoved(int deviceId) {
+                    refreshAutoTouchControlsForHardware();
+                }
+                @Override public void onInputDeviceChanged(int deviceId) {
+                    refreshAutoTouchControlsForHardware();
+                }
+            };
     private HotbarView mHotbarView;
     private GameRenderer mGameRenderer;
 
@@ -537,6 +558,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         mDrawerPullButton.setLayoutHasMenuButton(mControlLayout.hasMenuButton());
         mDrawerPullButton.refreshVisibility();
         mControlLayout.toggleControlVisible();
+        refreshAutoTouchControlsForHardware();
     }
 
     public boolean attachCleanRecorderSurface(android.view.Surface encoderSurface, int width, int height, int fps) {
@@ -615,6 +637,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         if(PREF_ENABLE_GYRO && mGyroControl != null) mGyroControl.enable();
         PLATFORM.setHovered(true);
         updateFpsViewVisibility();
+        registerHardwareInputListener();
         // The hide-while-playing switch also lives in the launcher's Controls settings. Coming back
         // from there must not need a game restart to be seen.
         if (mDrawerPullButton != null) mDrawerPullButton.refreshVisibility();
@@ -650,6 +673,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     protected void onPause() {
+        unregisterHardwareInputListener();
         mResumedForLaunch = false;
         if (touchCharInput != null) touchCharInput.setKeyboardState(false);
         ContextExecutor.clearActivity();
@@ -1088,6 +1112,9 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && isPhysicalKeyboardEvent(event)) {
+            notePhysicalKeyboardActivity();
+        }
         if (mRecorder != null && mRecorder.isPanelOpen()) {
             int keyCode = event.getKeyCode();
             if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
@@ -1265,6 +1292,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         navDrawer.setOnItemClickListener(gameActionClickListener);
         isInEditor = false;
         mDrawerPullButton.setEditorMode(false);
+        refreshAutoTouchControlsForHardware();
     }
 
     @Override
@@ -1279,6 +1307,113 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public void onServiceDisconnected(ComponentName name) {
 
+    }
+
+    /**
+     * Automatically gets the touch-control buttons out of the way while a real keyboard or mouse
+     * is connected. Touching the screen brings them back; the next hardware key or mouse movement
+     * hides them again. The user's visibility choice is restored when the hardware device disconnects.
+     */
+    private boolean hasPhysicalKeyboardOrMouse() {
+        for (int deviceId : InputDevice.getDeviceIds()) {
+            InputDevice device = InputDevice.getDevice(deviceId);
+            if (device == null || device.isVirtual()) continue;
+            int sources = device.getSources();
+            boolean keyboard = (sources & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD;
+            boolean mouse = (sources & InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
+                    || (sources & InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE;
+            if (keyboard || mouse) return true;
+        }
+        return false;
+    }
+
+    private void registerHardwareInputListener() {
+        if (mInputManager == null) {
+            Object service = getSystemService(Context.INPUT_SERVICE);
+            if (service instanceof InputManager) mInputManager = (InputManager) service;
+        }
+        if (mInputManager != null && !mInputDeviceListenerRegistered) {
+            mInputManager.registerInputDeviceListener(
+                    mInputDeviceListener, new Handler(Looper.getMainLooper()));
+            mInputDeviceListenerRegistered = true;
+        }
+        refreshAutoTouchControlsForHardware();
+    }
+
+    private void unregisterHardwareInputListener() {
+        if (mInputManager != null && mInputDeviceListenerRegistered) {
+            mInputManager.unregisterInputDeviceListener(mInputDeviceListener);
+            mInputDeviceListenerRegistered = false;
+        }
+    }
+
+    private void refreshAutoTouchControlsForHardware() {
+        if (mControlLayout == null || mControlLayout.getModifiable()) return;
+        boolean connected = hasPhysicalKeyboardOrMouse();
+        if (connected) {
+            if (!mExternalKeyboardOrMouseConnected) {
+                mExternalKeyboardOrMouseConnected = true;
+                mControlsVisibleBeforeHardware = mControlLayout.areControlVisible();
+            }
+            hideTouchControlsForHardwareInput();
+        } else if (mExternalKeyboardOrMouseConnected) {
+            mExternalKeyboardOrMouseConnected = false;
+            ++mHardwareControlsVisibilityGeneration;
+            if (mControlsHiddenByHardware) {
+                mControlLayout.setControlVisible(mControlsVisibleBeforeHardware);
+            }
+            mControlsHiddenByHardware = false;
+        }
+    }
+
+    private boolean isPhysicalKeyboardEvent(KeyEvent event) {
+        InputDevice device = event.getDevice();
+        return device != null && !device.isVirtual()
+                && (device.getSources() & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD;
+    }
+
+    private boolean isPhysicalMouseEvent(MotionEvent event) {
+        InputDevice device = event.getDevice();
+        if (device != null && device.isVirtual()) return false;
+        int source = event.getSource();
+        return (source & InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
+                || (source & InputDevice.SOURCE_MOUSE_RELATIVE) == InputDevice.SOURCE_MOUSE_RELATIVE;
+    }
+
+    private void notePhysicalKeyboardActivity() {
+        if (mControlLayout == null || mControlLayout.getModifiable()) return;
+        if (!mExternalKeyboardOrMouseConnected) {
+            mExternalKeyboardOrMouseConnected = true;
+            mControlsVisibleBeforeHardware = mControlLayout.areControlVisible();
+        }
+        hideTouchControlsForHardwareInput();
+    }
+
+    private void hideTouchControlsForHardwareInput() {
+        if (!mExternalKeyboardOrMouseConnected || mControlLayout == null
+                || mControlLayout.getModifiable()) return;
+        ++mHardwareControlsVisibilityGeneration;
+        mControlLayout.setControlVisible(false);
+        mControlsHiddenByHardware = true;
+    }
+
+    private void showTouchControlsForScreenTouch() {
+        if (!mExternalKeyboardOrMouseConnected || mControlLayout == null
+                || mControlLayout.getModifiable() || isInEditor) return;
+        if (mGameMenuOverlay != null && mGameMenuOverlay.isMenuShown()) return;
+        if (mAerixClientOverlay != null && mAerixClientOverlay.isBlockingModalOpen()) return;
+        if (mControlLayout.areControlVisible()) return;
+
+        final long generation = ++mHardwareControlsVisibilityGeneration;
+        mControlLayout.post(() -> {
+            // A mouse/key event that arrived after this touch invalidates the pending reveal.
+            if (generation != mHardwareControlsVisibilityGeneration
+                    || !mExternalKeyboardOrMouseConnected
+                    || mControlLayout == null
+                    || mControlLayout.getModifiable()) return;
+            mControlLayout.setControlVisible(true);
+            mControlsHiddenByHardware = false;
+        });
     }
 
     /*
@@ -1298,16 +1433,32 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (launcherGLView != null && ev.getPointerCount() > 0 && ev.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER) {
-            launcherGLView.restoreVirtualCursorIfTouch();
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN
+                && ev.getPointerCount() > 0
+                && ev.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER) {
+            showTouchControlsForScreenTouch();
+            if (launcherGLView != null) launcherGLView.restoreVirtualCursorIfTouch();
         }
         return super.dispatchTouchEvent(ev);
     }
 
     @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent ev) {
+        if (isPhysicalMouseEvent(ev)
+                && (ev.getActionMasked() == MotionEvent.ACTION_MOVE
+                || ev.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE)) {
+            notePhysicalKeyboardActivity();
+        }
+        return super.dispatchGenericMotionEvent(ev);
+    }
+
+    @Override
     public boolean dispatchTrackballEvent(MotionEvent ev) {
-        if(Tools.isAndroid8OrHigher() && checkCaptureDispatchConditions(ev))
+        boolean capturedMouse = Tools.isAndroid8OrHigher() && checkCaptureDispatchConditions(ev);
+        if (capturedMouse) {
+            notePhysicalKeyboardActivity();
             return launcherGLView.dispatchCapturedPointerEvent(ev);
-        else return super.dispatchTrackballEvent(ev);
+        }
+        return super.dispatchTrackballEvent(ev);
     }
 }

@@ -682,6 +682,28 @@ private val defaultMcSkinEntries = listOf(
         )
     ),
     MiraiSkinLibraryEntry(
+        id = "rf_fahim",
+        name = "RF_Fahim",
+        modelType = "Classic",
+        isSlim = false,
+        avatarUrl = "https://mc-heads.net/avatar/RF_Fahim/64",
+        skinUrls = listOf(
+            "https://mc-heads.net/skin/RF_Fahim",
+            "https://minotar.net/skin/RF_Fahim"
+        )
+    ),
+    MiraiSkinLibraryEntry(
+        id = "sifat",
+        name = "Sifat",
+        modelType = "Classic",
+        isSlim = false,
+        avatarUrl = "https://mc-heads.net/avatar/Sifat/64",
+        skinUrls = listOf(
+            "https://mc-heads.net/skin/Sifat",
+            "https://minotar.net/skin/Sifat"
+        )
+    ),
+    MiraiSkinLibraryEntry(
         id = "dinnerbone",
         name = "Dinnerbone",
         modelType = "Classic",

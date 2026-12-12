@@ -438,7 +438,7 @@ private fun FnHomeHero(
                     account = account,
                     azimuth = 0,
                     interactionEnabled = true,
-                    useClientCape = true,
+                    useClientCape = false,
                     showOfficialCape = true,
                     animationName = "NewIdle",
                     cameraDistance = 24,

@@ -6,6 +6,9 @@ root = repo / 'app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/aerix'
 backend = (root / 'social/SocialBackend.kt').read_text()
 ui = (root / 'ui/screens/SocialProfileScreen.kt').read_text()
 server = (root / 'bridge/AerixSkinServer.kt').read_text()
+account_screen = (root / 'ui/screens/AccountsScreen.kt').read_text()
+home_screen = (root / 'ui/screens/HomeScreen.kt').read_text()
+cape_bridge = (root / 'bridge/PojavAccountBridge.kt').read_text()
 schema = (repo / 'supabase/aerix-game-accounts.sql').read_text()
 assert 'suspend fun publishGameTexture(bytes: ByteArray, expectedOwner: String' in backend
 assert 'expectedUserId = expectedOwner' in backend and 'ownerHeaders(expectedOwner)' in backend
@@ -24,4 +27,9 @@ assert 'revoke all on public.aerix_game_accounts from public, anon, authenticate
 assert 'lower(game_name)' in schema and 'a.owner_id = auth.uid()' in schema
 assert 'passThrough || !uuid.matches' in server and 'PojavAccountBridge.offlineUuid(name)' in server
 assert 'instanceFollowRedirects = false' in server and 'readBounded' in server
+assert account_screen.index('name = "RF_Fahim"') < account_screen.index('name = "Sifat"') < account_screen.index('name = "Dinnerbone"')
+assert 'useClientCape = false' in home_screen and 'showOfficialCape = true' in home_screen
+resolve_cape = cape_bridge.split('fun resolveCapeBytes(', 1)[1].split('fun isSlimModel(', 1)[0]
+assert 'if (account.authType != AuthType.MICROSOFT)' in resolve_cape
+assert 'if (!includeOfficial) return null' in resolve_cape
 print('FN game appearance and opt-in sharing guards are wired')

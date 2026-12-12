@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FN LAUNCHER 1.0.0 package, updater and release workflow smoke test."""
+"""FN LAUNCHER 1.0.1 package, updater and release workflow smoke test."""
 from pathlib import Path
 import sys
 
@@ -15,7 +15,7 @@ errors = []
 def check(ok, message):
     if not ok: errors.append(message)
 
-check("versionName=1.0.0" in version, "version.properties must be 1.0.0")
+check("versionName=1.0.1" in version, "version.properties must be 1.0.1")
 check('applicationId "file.fnlaunchr.top"' in gradle, "release applicationId must be file.fnlaunchr.top")
 check("applicationIdSuffix '.debug'" in gradle, "debug must be a separate app ID")
 check("versionCode AERIX_VERSION_CODE" in gradle, "versionCode must derive from version.properties")
@@ -25,15 +25,15 @@ check("/rtxfahim/FN-Launcher/releases/download/" in policy, "updater must trust 
 check("api.github.com/repos/rtxfahim/FN-Launcher/releases/latest" in updater,
       "updater must read the FN LAUNCHER repository")
 check("file.fnlaunchr.top" in updater, "updater must validate the new package ID")
-check("# RELEASE_MARK=1.0.0" in workflow, "release marker must be 1.0.0")
+check("# RELEASE_MARK=1.0.1" in workflow, "release marker must be 1.0.1")
 check('"fahimnodes-branding"' in workflow, "release workflow must trigger on the current branch")
 check("assembleFullRelease" in workflow and "assembleNoruntimeRelease" in workflow,
       "release workflow must create full-runtime and no-runtime editions")
 check("app-release-full" in workflow and "FN-LAUNCHER-*.apk" in workflow,
       "full release APKs must be uploaded as artifacts")
-check((ROOT / "docs/releases/v1.0.0.md").is_file(), "v1.0.0 release notes must exist")
+check((ROOT / "docs/releases/v1.0.1.md").is_file(), "v1.0.1 release notes must exist")
 if errors:
-    print("FN LAUNCHER 1.0.0 smoke test: FAILED")
+    print("FN LAUNCHER 1.0.1 smoke test: FAILED")
     for error in errors: print(" -", error)
     sys.exit(1)
-print("FN LAUNCHER 1.0.0: identity, updater and release workflow aligned")
+print("FN LAUNCHER 1.0.1: identity, updater and release workflow aligned")

@@ -18,6 +18,8 @@ skin_server = (JAVA / "aerix/bridge/AerixSkinServer.kt").read_text()
 overlay = (JAVA / "aerix/client/AerixClientOverlayView.kt").read_text()
 stage = (JAVA / "aerix/client/LiquidCrystalComponents.kt").read_text()
 profile = (JAVA / "aerix/ui/screens/SocialProfileScreen.kt").read_text()
+home = (JAVA / "aerix/ui/screens/HomeScreen.kt").read_text()
+account_bridge = (JAVA / "aerix/bridge/PojavAccountBridge.kt").read_text()
 
 problems = []
 
@@ -59,6 +61,13 @@ check('val capeBytes = if (isMicrosoft)' in skin_server,
       "Microsoft profile capes must stay authoritative in game")
 check('net.kdt.pojavlaunch.aerix.client.AerixClientCosmetics.resolveInGameCapeBytes(context)' in skin_server,
       "local accounts may use the equipped launcher cape when they have no account cape file")
+check('useClientCape = false' in home and 'showOfficialCape = true' in home,
+      "Home must preview the selected account's cape, not the global FN Client cape")
+cape_resolver = account_bridge.split('fun resolveCapeBytes(', 1)[1].split('fun isSlimModel(', 1)[0]
+check('if (account.authType != AuthType.MICROSOFT)' in cape_resolver,
+      "a leftover local cape must not override a Microsoft profile cape")
+check('if (!includeOfficial) return null' in cape_resolver,
+      "Microsoft profile capes should be fetched only when the caller requests the official cape")
 
 # 4. Stale frames from a previous choice must be cleared, or the mod keeps drawing them.
 check('framesDir.listFiles()?.forEach { it.delete() }' in cosmetics,

@@ -9,6 +9,7 @@ account = (BASE / "java/net/kdt/pojavlaunch/authenticator/accounts/Account.java"
 accounts = (BASE / "java/net/kdt/pojavlaunch/authenticator/accounts/Accounts.java").read_text()
 crypto = (BASE / "java/net/kdt/pojavlaunch/authenticator/accounts/AccountTokenCrypto.java").read_text()
 microsoft = (BASE / "java/net/kdt/pojavlaunch/authenticator/impl/MicrosoftBackgroundLogin.java").read_text()
+ms_fragment = (BASE / "java/net/kdt/pojavlaunch/fragments/MicrosoftLoginFragment.java").read_text()
 common = (BASE / "java/net/kdt/pojavlaunch/authenticator/impl/CommonLoginUtils.java").read_text()
 manifest = (BASE / "AndroidManifest.xml").read_text()
 bridge = (BASE / "java/net/kdt/pojavlaunch/aerix/bridge/PojavAccountBridge.kt").read_text()
@@ -34,6 +35,11 @@ for forbidden in (
     assert forbidden not in microsoft, forbidden
 assert "Log." not in microsoft
 assert "msRefreshToken = code;" in microsoft
+assert '"redirect_uri", "https://login.live.com/oauth20_desktop.srf"' in microsoft
+assert '"redirect_uri=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf"' in ms_fragment
+assert "redirect_url" not in microsoft and "redirect_url" not in ms_fragment
+assert "fetchOwnedItems(token);" in microsoft and "checkProfile(token);" in microsoft
+assert "doesOwnGame = true;" in microsoft
 assert "Tools.read(conn.getErrorStream())" not in common
 
 # Account files live under the app's private files directory; Android backup is disabled so
