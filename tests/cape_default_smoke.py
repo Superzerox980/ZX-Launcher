@@ -64,10 +64,23 @@ check('net.kdt.pojavlaunch.aerix.client.AerixClientCosmetics.resolveInGameCapeBy
 check('useClientCape = false' in home and 'showOfficialCape = true' in home,
       "Home must preview the selected account's cape, not the global FN Client cape")
 cape_resolver = account_bridge.split('fun resolveCapeBytes(', 1)[1].split('fun isSlimModel(', 1)[0]
-check('if (account.authType != AuthType.MICROSOFT)' in cape_resolver,
-      "a leftover local cape must not override a Microsoft profile cape")
-check('if (!includeOfficial) return null' in cape_resolver,
-      "Microsoft profile capes should be fetched only when the caller requests the official cape")
+check('val file = customCapeFile(account.source)' in cape_resolver,
+      "the account's local custom cape should be checked before online cape lookup")
+check('if (file.isFile && file.length() > 0)' in cape_resolver,
+      "an imported custom cape must be used in the launcher preview")
+check('if (account.authType != AuthType.MICROSOFT || !includeOfficial) return null' in cape_resolver,
+      "only Microsoft accounts with official cape lookup enabled should fall back to the Mojang cape")
+accounts_ui = (JAVA / "aerix/ui/screens/AccountsScreen.kt").read_text()
+cape_import = (JAVA / "aerix/bridge/PojavAccountBridge.kt").read_text()
+check('Use local cape (FN Launcher preview)' in accounts_ui,
+      "Microsoft account cape picker must offer a local preview-only cape")
+check('customCapeFile(account.source)' in cape_import and 'Cape equipped for ${account.username}' in cape_import,
+      "custom cape import should store a local per-account preview texture")
+check('Choose one of this Microsoft account' not in cape_import,
+      "Microsoft accounts must be allowed to store a local preview cape")
+owned_cape_flow = cape_import.split('fun equipOwnedCape(', 1)[1].split('fun equipCapeFromUri(', 1)[0]
+check('aerix-cape-' in owned_cape_flow and '.delete()' in owned_cape_flow,
+      "changing a Microsoft cape must invalidate the cached preview texture")
 
 # 4. Stale frames from a previous choice must be cleared, or the mod keeps drawing them.
 check('framesDir.listFiles()?.forEach { it.delete() }' in cosmetics,

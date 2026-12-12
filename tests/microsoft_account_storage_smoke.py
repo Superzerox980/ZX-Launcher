@@ -35,9 +35,17 @@ for forbidden in (
     assert forbidden not in microsoft, forbidden
 assert "Log." not in microsoft
 assert "msRefreshToken = code;" in microsoft
-assert '"redirect_uri", "https://login.live.com/oauth20_desktop.srf"' in microsoft
-assert '&redirect_uri=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf' in ms_fragment
-assert "redirect_url" not in microsoft and "redirect_url" not in ms_fragment
+assert '"redirect_url", "https://login.live.com/oauth20_desktop.srf"' in microsoft
+assert '&redirect_url=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf' in ms_fragment
+assert "redirect_uri" not in microsoft and "redirect_uri" not in ms_fragment
+# The legacy Microsoft Xbox Live client returns through the ms-xal callback. Capture it through
+# both WebView callback overloads so modern Android builds do not miss the navigation.
+webview_completion = (BASE / "java/net/kdt/pojavlaunch/fragments/WebViewCompletionFragment.java").read_text()
+oauth_fragment = (BASE / "java/net/kdt/pojavlaunch/fragments/OAuthFragment.java").read_text()
+assert 'super("ms-xal-00000000402b5328"' in ms_fragment
+assert "shouldOverrideUrlLoading(WebView view, WebResourceRequest request)" in webview_completion
+assert "shouldOverrideUrlLoading(WebView view, String url)" in webview_completion
+assert "uri.getQueryParameter(QUERY_OAUTH_CODE)" in oauth_fragment
 assert "fetchOwnedItems(token);" in microsoft and "checkProfile(token);" in microsoft
 assert "doesOwnGame = true;" in microsoft
 assert "Tools.read(conn.getErrorStream())" not in common

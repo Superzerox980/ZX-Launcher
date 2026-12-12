@@ -684,16 +684,13 @@ object PojavAccountBridge : LoginListener {
     /** Resolves a wardrobe cape or the official Microsoft account cape. Call off the main thread. */
     fun resolveCapeBytes(account: AerixAccount?, includeOfficial: Boolean = false): ByteArray? {
         if (account == null) return null
-        // Microsoft capes belong to the online profile: never let a leftover local cape PNG
-        // shadow the cape that the Microsoft account currently owns and has equipped.
-        if (account.authType != AuthType.MICROSOFT) {
-            val file = customCapeFile(account.source)
-            if (file.isFile && file.length() > 0) {
-                return runCatching { file.readBytes() }.getOrNull()
-            }
-            return null
+        // A per-account custom cape is a local FN Launcher preview override. If there is
+        // no local file, premium Microsoft accounts fall back to their currently equipped Mojang cape.
+        val file = customCapeFile(account.source)
+        if (file.isFile && file.length() > 0) {
+            return runCatching { file.readBytes() }.getOrNull()
         }
-        if (!includeOfficial) return null
+        if (account.authType != AuthType.MICROSOFT || !includeOfficial) return null
 
         val uuid = account.source.profileId?.replace("-", "")?.trim().orEmpty()
         if (uuid.length != 32 || uuid.any { it !in '0'..'9' && it.lowercaseChar() !in 'a'..'f' } || uuid.all { it == '0' }) return null
@@ -1224,6 +1221,7 @@ object PojavAccountBridge : LoginListener {
                     )
                 }
                 customCapeFile(account.source).delete()
+                File(Tools.DIR_CACHE, "aerix-cape-${safeAccountTag(account.source)}.png").delete()
                 true
             }
             Tools.runOnUiThread {
@@ -1249,11 +1247,6 @@ object PojavAccountBridge : LoginListener {
         uri: Uri,
         onDone: (Boolean) -> Unit = {}
     ) {
-        if (account.authType == AuthType.MICROSOFT) {
-            Toast.makeText(context, "Choose one of this Microsoft account's owned capes instead.", Toast.LENGTH_LONG).show()
-            onDone(false)
-            return
-        }
         val appCtx = context.applicationContext
         PojavApplication.sExecutorService.execute {
             val ok = runCatching {
@@ -1292,6 +1285,7 @@ object PojavAccountBridge : LoginListener {
             customSkinFile(account.source).delete()
             customCapeFile(account.source).delete()
             customFaceFile(account.source).delete()
+            File(Tools.DIR_CACHE, "aerix-cape-${safeAccountTag(account.source)}.png").delete()
             File(Tools.DIR_CACHE, "aerix-skin-${safeAccountTag(account.source)}.png").delete()
             saveActivePresetId(appCtx, account.source, "default")
             setSlimModel(appCtx, account, false)

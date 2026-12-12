@@ -170,11 +170,7 @@ fun AccountsScreen(activity: FragmentActivity) {
         val target = capePickerAccount ?: current ?: accounts.firstOrNull()
         capePickerAccount = null
         if (uri != null && target != null) {
-            if (target.authType == AuthType.MICROSOFT) {
-                Toast.makeText(activity, "Choose an owned Microsoft cape from the cape list.", Toast.LENGTH_LONG).show()
-            } else {
-                PojavAccountBridge.equipCapeFromUri(activity, target, uri)
-            }
+            PojavAccountBridge.equipCapeFromUri(activity, target, uri)
         }
     }
 
@@ -247,6 +243,16 @@ fun AccountsScreen(activity: FragmentActivity) {
             actionLoading = capeActionLoading,
             error = ownedCapeError,
             onDismiss = { ownedCapeDialogAccount = null },
+            onChooseLocalCape = {
+                ownedCapeDialogAccount = null
+                capePickerAccount = target
+                runCatching {
+                    capeFilePicker.launch(arrayOf("image/png", "image/*"))
+                }.onFailure {
+                    capePickerAccount = null
+                    Toast.makeText(activity, "Unable to open file picker", Toast.LENGTH_SHORT).show()
+                }
+            },
             onRefresh = {
                 ownedCapeLoading = true
                 ownedCapeError = null
@@ -2084,6 +2090,7 @@ private fun OwnedCapePickerDialog(
     actionLoading: Boolean,
     error: String?,
     onDismiss: () -> Unit,
+    onChooseLocalCape: () -> Unit,
     onRefresh: () -> Unit,
     onSelect: (String?) -> Unit
 ) {
@@ -2106,6 +2113,18 @@ private fun OwnedCapePickerDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                OutlinedButton(
+                    onClick = onChooseLocalCape,
+                    enabled = !actionLoading,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Use local cape (FN Launcher preview)")
+                }
+                Text(
+                    "This custom cape is stored on this device and only changes the launcher preview. Minecraft still uses the cape equipped on your Microsoft account.",
+                    color = AerixSurface.textSecondary,
+                    style = MaterialTheme.typography.bodySmall
+                )
                 if (loading) {
                     Box(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
