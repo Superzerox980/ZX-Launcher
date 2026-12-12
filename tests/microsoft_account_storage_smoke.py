@@ -36,7 +36,7 @@ for forbidden in (
 assert "Log." not in microsoft
 assert "msRefreshToken = code;" in microsoft
 assert '"redirect_uri", "https://login.live.com/oauth20_desktop.srf"' in microsoft
-assert '"redirect_uri=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf"' in ms_fragment
+assert '&redirect_uri=https%3A%2F%2Flogin.live.com%2Foauth20_desktop.srf' in ms_fragment
 assert "redirect_url" not in microsoft and "redirect_url" not in ms_fragment
 assert "fetchOwnedItems(token);" in microsoft and "checkProfile(token);" in microsoft
 assert "doesOwnGame = true;" in microsoft
