@@ -128,7 +128,7 @@ object SocialNotificationHelper {
         val contentPi = PendingIntent.getActivity(context, 74011, openIntent, openFlags)
 
         return NotificationCompat.Builder(context, CHANNEL_BG_SYNC)
-            .setSmallIcon(R.drawable.notif_icon)
+            .setSmallIcon(R.drawable.ic_aerix_monochrome)
             .setContentTitle("FN LAUNCHER Socials connected")
             .setContentText("Listening for friend & party messages")
             .setContentIntent(contentPi)
@@ -338,7 +338,7 @@ object SocialNotificationHelper {
             mutableFlags
         )
         val replyAction = NotificationCompat.Action.Builder(
-            R.drawable.notif_icon,
+            R.drawable.ic_aerix_monochrome,
             "Reply",
             replyPendingIntent
         )
@@ -371,7 +371,7 @@ object SocialNotificationHelper {
 
         val latestText = entries.lastOrNull()?.text ?: ""
         val builder = NotificationCompat.Builder(context, CHANNEL_MESSAGES)
-            .setSmallIcon(R.drawable.notif_icon)
+            .setSmallIcon(R.drawable.ic_aerix_monochrome)
             .setLargeIcon(avatarBmp)
             .setContentTitle(if (!partyTitle.isNullOrBlank()) "$partyTitle · $primarySenderLabel" else primarySenderLabel)
             .setContentText(latestText)
