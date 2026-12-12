@@ -1,7 +1,7 @@
 name: FN LAUNCHER Release CI
 
 # First public release for FN LAUNCHER 1.0.0.
-# The release package is top.fnlaunchr.file; debug builds remain a separate package.
+# The release package is file.fnlaunchr.top; debug builds remain a separate package.
 # A release needs an explicit confirmation marker in the commit that touches this workflow.
 #
 # RELEASE_MARK=1.0.0
@@ -243,7 +243,7 @@ jobs:
             echo "== $apk"
             BADGING=$("$AAPT2" dump badging "$apk")
             printf '%s\n' "$BADGING" | grep -E "^package:|^application-label:"
-            printf '%s\n' "$BADGING" | grep -q "package: name='top.fnlaunchr.file' versionCode="
+            printf '%s\n' "$BADGING" | grep -q "package: name='file.fnlaunchr.top' versionCode="
             printf '%s\n' "$BADGING" | grep -q "versionName='$VERSION"
             printf '%s\n' "$BADGING" | grep -q "application-label:'FN LAUNCHER'"
           done
