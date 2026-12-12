@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,6 +74,7 @@ data class ContributionMember(
     val name: String,
     val role: String,
     val title: String,
+    val website: String,
     val roleColor: Color,
     @DrawableRes val logoRes: Int,
     /** What this person does, one line per item, for their own page. */
@@ -89,6 +91,7 @@ object AerixContribution {
             name = "RTX FAHIM",
             role = "Developer / Owner",
             title = "Developer / Owner",
+            website = "https://me.fahimnodes.top",
             roleColor = ownerRed,
             logoRes = R.drawable.fn_developer_owner,
             duties = listOf(
@@ -101,6 +104,7 @@ object AerixContribution {
             name = "DERX SIFAT",
             role = "Idea / Co-owner",
             title = "Idea / Co-owner",
+            website = "https://sifat.fahimnodes.top",
             roleColor = coOwnerBlue,
             logoRes = R.drawable.fn_idea_coowner,
             duties = listOf(
@@ -275,6 +279,7 @@ private fun MemberCard(member: ContributionMember, modifier: Modifier = Modifier
  */
 @Composable
 fun ContributionDetailScreen(member: ContributionMember, onBack: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -347,9 +352,19 @@ fun ContributionDetailScreen(member: ContributionMember, onBack: () -> Unit) {
                     fontWeight = FontWeight.Black
                 )
                 Text(
-                    text = "What they do in Aerix Launcher",
+                    text = "What they do in FN LAUNCHER",
                     color = AerixSurface.textSecondary,
                     fontSize = 11.sp
+                )
+                Text(
+                    text = "Visit Website ↗",
+                    color = member.roleColor,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(AerixRadii.cardSmall))
+                        .clickable { runCatching { uriHandler.openUri(member.website) } }
+                        .padding(vertical = AerixSpacing.sm)
                 )
             }
 
