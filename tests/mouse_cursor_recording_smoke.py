@@ -185,10 +185,13 @@ check("the pills move with a sliding highlight", 'label = "uiStylePill"' in home
 # the switch only changed padding, picking "old UI" would show them a different launcher.
 check("the new FN dashboard is the only home entry point",
       "FahimNodesHomeDashboard(" in home and "ClassicHomeDashboard(" not in home[home.index("fun HomeScreen"):home.index("private fun ClassicHomeDashboard")])
-check("the new dashboard retains the 3D character stage and profile controls",
-      "HomeCharacterStage(" in home and "LaunchGameButton(" in home)
-check("the new dashboard keeps the home navigation actions",
-      "actions.discord" in home and "actions.rxtSmp" in home and "actions.accounts" in home)
+check("the new dashboard renders the interactive 3D character and profile slots",
+      "FnHomeHero(" in home and "AerixSkinPreview3D(" in home
+      and "interactionEnabled = true" in home and 'repeat(3)' in home
+      and "Add a Profile" in home)
+check("the new dashboard keeps the top-right actions and scroll navigation",
+      "actions.discord" in home and "actions.accounts" in home
+      and '"QUICK ACCESS"' in home and "verticalScroll(rememberScrollState())" in home)
 
 print("10. mouse settings live where they were asked for")
 section = read(os.path.join(JAVA, "aerix", "ui", "screens"), "AerixMouseSettingsSection.kt")
