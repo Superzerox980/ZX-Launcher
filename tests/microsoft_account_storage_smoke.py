@@ -12,6 +12,7 @@ microsoft = (BASE / "java/net/kdt/pojavlaunch/authenticator/impl/MicrosoftBackgr
 common = (BASE / "java/net/kdt/pojavlaunch/authenticator/impl/CommonLoginUtils.java").read_text()
 manifest = (BASE / "AndroidManifest.xml").read_text()
 bridge = (BASE / "java/net/kdt/pojavlaunch/aerix/bridge/PojavAccountBridge.kt").read_text()
+launch = (BASE / "java/net/kdt/pojavlaunch/aerix/bridge/PojavLaunchBridge.kt").read_text()
 
 assert "AccountTokenCrypto.encryptForStorage(accessToken)" in account
 assert "AccountTokenCrypto.encryptForStorage(refreshToken)" in account
@@ -43,5 +44,14 @@ assert 'android:allowBackup="false"' in manifest
 # the normal launch path does not request a fresh interactive login.
 assert "System.currentTimeMillis() > refreshed.expiresAt" in bridge
 assert "authType.createAuth().refreshAccount(this, refreshed)" in bridge
+# PLAY refreshes expired Microsoft/Ely.by/Aerix sessions before starting Minecraft.
+assert "accountRefreshPending" in launch
+assert "authType.requiresLogin()" in launch
+assert "account.expiresAt > System.currentTimeMillis() + 60_000" in launch
+assert "authType.createAuth().refreshAccount" in launch
+assert "fireAfterAuth(activity)" in launch
+# The Aerix linked-owner check remains enforced; offline accounts bypass network auth.
+assert "SocialBackend.myUserId() == refreshed.aerixOwnerId" in launch
+assert "isAerixAccount" in launch
 
 print("Microsoft account tokens are device-encrypted, auth token logging is blocked, and sessions refresh silently.")
