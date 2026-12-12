@@ -102,7 +102,7 @@ object AerixModpackInstaller {
     fun clearError() { lastError = null }
 
     /** Inspect a locally selected archive before installation, so the player can confirm its MC version. */
-    suspend fun inspectLocalArchive(archive: File): LocalModpackArchiveInfo =
+    internal suspend fun inspectLocalArchive(archive: File): LocalModpackArchiveInfo =
         withContext(Dispatchers.IO) {
             if (!archive.isFile || archive.length() <= 0L) {
                 throw IOException("The selected modpack archive is empty or unavailable.")
