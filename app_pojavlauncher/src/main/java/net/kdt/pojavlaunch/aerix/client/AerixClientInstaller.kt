@@ -102,11 +102,13 @@ object AerixClientInstaller {
             val legacyName = "Aerix Client $mcVersion"
             list.firstOrNull { inst ->
                 inst.isAerixClient && (
-                    ((inst.name.equals(expectedName, ignoreCase = true) || inst.name.equals(legacyName, ignoreCase = true)) || inst.name.equals(legacyName, ignoreCase = true)) ||
+                    inst.name.equals(expectedName, ignoreCase = true) ||
+                        inst.name.equals(legacyName, ignoreCase = true) ||
                         ClientVersions.resolve(inst.versionId, "") == mcVersion
                 )
             } ?: list.firstOrNull { inst ->
-                inst.name.equals(expectedName, ignoreCase = true)
+                inst.name.equals(expectedName, ignoreCase = true) ||
+                    inst.name.equals(legacyName, ignoreCase = true)
             }
         }
     }.getOrNull()
