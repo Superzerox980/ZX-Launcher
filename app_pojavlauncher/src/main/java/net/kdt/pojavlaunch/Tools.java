@@ -341,7 +341,12 @@ public final class Tools {
         // extend to the short edges so that the inset background can actually cover the cutout.
         // Older Android versions keep the platform's NEVER behaviour because they use the legacy
         // fullscreen path above and do not install the custom inset background.
-        if (ignoreNotch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // From Android 11 onward, let the window reach every cutout edge and apply the
+            // safe-area padding ourselves. This is required on Android 15+ too: targetSdk 35+
+            // treats NEVER/SHORT_EDGES as ALWAYS for non-floating windows.
+            layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        } else if (ignoreNotch) {
             layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         } else {
             layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
@@ -406,6 +411,14 @@ public final class Tools {
 
         boolean fFullscreen = noSystemBars;
         insetView.setOnApplyWindowInsetsListener((v, windowInsets) -> {
+            if (activity instanceof net.kdt.pojavlaunch.game.GameActivity) {
+                // The game has several sibling layers (SurfaceView, touch controls and overlays).
+                // Do not consume cutout insets here or pad only android.R.id.content: GameActivity
+                // applies the safe area to its actual DrawerLayout root so every layer moves together.
+                insetView.setPadding(0, 0, 0, 0);
+                v.setBackground(null);
+                return windowInsets;
+            }
             int insetMask = 0;
             if(!fFullscreen) insetMask |= WindowInsets.Type.systemBars();
             if(!ignoreNotch) insetMask |= WindowInsets.Type.displayCutout();
