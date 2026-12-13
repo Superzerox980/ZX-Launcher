@@ -1359,6 +1359,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 mControlLayout.setControlVisible(mControlsVisibleBeforeHardware);
             }
             mControlsHiddenByHardware = false;
+            if (mDrawerPullButton != null) mDrawerPullButton.setHardwareInputActive(false);
         }
     }
 
@@ -1390,6 +1391,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 || mControlLayout.getModifiable()) return;
         ++mHardwareControlsVisibilityGeneration;
         mControlLayout.setControlVisible(false);
+        if (mDrawerPullButton != null) mDrawerPullButton.setHardwareInputActive(true);
         mControlsHiddenByHardware = true;
     }
 
@@ -1398,6 +1400,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 || mControlLayout.getModifiable() || isInEditor) return;
         if (mGameMenuOverlay != null && mGameMenuOverlay.isMenuShown()) return;
         if (mAerixClientOverlay != null && mAerixClientOverlay.isBlockingModalOpen()) return;
+        if (mDrawerPullButton != null) mDrawerPullButton.setHardwareInputActive(false);
         if (mControlLayout.areControlVisible()) return;
 
         final long generation = ++mHardwareControlsVisibilityGeneration;
@@ -1429,6 +1432,13 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (isPhysicalMouseEvent(ev)
+                && (ev.getActionMasked() == MotionEvent.ACTION_DOWN
+                || ev.getActionMasked() == MotionEvent.ACTION_UP)) {
+            // Some mouse/trackpad drivers deliver button clicks through touch dispatch instead
+            // of ACTION_BUTTON_PRESS. Treat those clicks as hardware activity too.
+            notePhysicalKeyboardActivity();
+        }
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN
                 && ev.getPointerCount() > 0
                 && ev.getToolType(0) == MotionEvent.TOOL_TYPE_FINGER) {
@@ -1440,9 +1450,15 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent ev) {
+        int action = ev.getActionMasked();
         if (isPhysicalMouseEvent(ev)
-                && (ev.getActionMasked() == MotionEvent.ACTION_MOVE
-                || ev.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE)) {
+                && (action == MotionEvent.ACTION_MOVE
+                || action == MotionEvent.ACTION_HOVER_MOVE
+                || action == MotionEvent.ACTION_HOVER_ENTER
+                || action == MotionEvent.ACTION_SCROLL
+                || action == MotionEvent.ACTION_BUTTON_PRESS
+                || action == MotionEvent.ACTION_BUTTON_RELEASE)) {
+            // Hide the full touch layer on the click itself, not only after the mouse moves.
             notePhysicalKeyboardActivity();
         }
         return super.dispatchGenericMotionEvent(ev);
