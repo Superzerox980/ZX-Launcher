@@ -347,6 +347,9 @@ public final class Tools {
             layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
         }
         window.setFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+        // getAttributes() returns the mutable params object, but the cutout policy is not sent to
+        // WindowManager until setAttributes() is called.
+        window.setAttributes(layoutParams);
     }
 
     @SuppressWarnings("deprecation")
