@@ -1394,6 +1394,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
             }
             mControlsHiddenByHardware = false;
             if (mDrawerPullButton != null) mDrawerPullButton.setHardwareInputActive(false);
+            if (mControlLayout != null) mControlLayout.setHardwareInputActive(false);
         }
     }
 
@@ -1425,6 +1426,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 || mControlLayout.getModifiable()) return;
         ++mHardwareControlsVisibilityGeneration;
         mControlLayout.setControlVisible(false);
+        mControlLayout.setHardwareInputActive(true);
         if (mDrawerPullButton != null) mDrawerPullButton.setHardwareInputActive(true);
         mControlsHiddenByHardware = true;
     }
@@ -1434,6 +1436,7 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
                 || mControlLayout.getModifiable() || isInEditor) return;
         if (mGameMenuOverlay != null && mGameMenuOverlay.isMenuShown()) return;
         if (mAerixClientOverlay != null && mAerixClientOverlay.isBlockingModalOpen()) return;
+        if (mControlLayout != null) mControlLayout.setHardwareInputActive(false);
         if (mDrawerPullButton != null) mDrawerPullButton.setHardwareInputActive(false);
         if (mControlLayout.areControlVisible()) return;
 
