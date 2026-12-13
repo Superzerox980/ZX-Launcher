@@ -1135,6 +1135,58 @@ object PojavAccountBridge : LoginListener {
         saveActivePresetId(context, account, "default")
     }
 
+    private fun ownedCapePreviewFile(account: Account, capeId: String): File {
+        val safeCapeId = capeId.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .take(64).ifBlank { "cape-${capeId.hashCode()}" }
+        return File(
+            Tools.DIR_CACHE,
+            "owned-cape-${safeAccountTag(account)}-$safeCapeId.png"
+        )
+    }
+
+    /** Download a Mojang-owned cape texture from the trusted texture host, caching its preview. */
+    private fun loadOwnedCapePreview(account: Account, capeId: String, imageUrl: String): ImageBitmap? {
+        val cacheFile = ownedCapePreviewFile(account, capeId)
+        fun decode(bytes: ByteArray): ImageBitmap? {
+            if (bytes.isEmpty() || bytes.size > 2 * 1024 * 1024) return null
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+            val valid = bitmap.width in 22..1024 && bitmap.height in 17..1024
+            if (!valid) {
+                bitmap.recycle()
+                return null
+            }
+            return bitmap.asImageBitmap()
+        }
+
+        if (cacheFile.isFile && cacheFile.length() in 1..(2 * 1024 * 1024).toLong()) {
+            val cached = runCatching { cacheFile.readBytes() }.getOrNull()
+            val cachedPreview = cached?.let(::decode)
+            if (cachedPreview != null) return cachedPreview
+            cacheFile.delete()
+        }
+
+        val secureUrl = runCatching {
+            val parsed = java.net.URI(imageUrl)
+            val trustedHost = parsed.host.equals("textures.minecraft.net", ignoreCase = true)
+            val allowedScheme = parsed.scheme in listOf("http", "https")
+            val allowedPort = parsed.port == -1 || parsed.port == 80 || parsed.port == 443
+            val texturePath = parsed.rawPath?.takeIf { it.startsWith("/texture/") }
+            if (!trustedHost || !allowedScheme || !allowedPort || parsed.rawUserInfo != null || texturePath == null) {
+                null
+            } else {
+                "https://textures.minecraft.net$texturePath"
+            }
+        }.getOrNull() ?: return null
+
+        val raw = downloadBytesFollowingRedirects(secureUrl)
+            ?.takeIf { it.size in 1..(2 * 1024 * 1024) }
+            ?: return null
+        val preview = decode(raw) ?: return null
+        cacheFile.parentFile?.mkdirs()
+        runCatching { cacheFile.writeBytes(raw) }
+        return preview
+    }
+
     /** Loads the capes returned by this Microsoft account's own Minecraft profile. */
     fun loadOwnedCapes(
         context: Context,
@@ -1163,17 +1215,7 @@ object PojavAccountBridge : LoginListener {
                         val alias = cape.get("alias")?.asString?.takeIf { it.isNotBlank() }
                             ?: "Minecraft Cape"
                         val url = cape.get("url")?.asString.orEmpty()
-                        val safeUrl = runCatching {
-                            val parsed = java.net.URI(url)
-                            url.takeIf { parsed.scheme == "https" && parsed.host == "textures.minecraft.net" }
-                        }.getOrNull()
-                        val preview = safeUrl?.let { imageUrl ->
-                            val bytes = downloadBytesFollowingRedirects(imageUrl)
-                                ?.takeIf { it.size <= 2 * 1024 * 1024 }
-                            bytes?.let { raw ->
-                                BitmapFactory.decodeByteArray(raw, 0, raw.size)?.asImageBitmap()
-                            }
-                        }
+                        val preview = loadOwnedCapePreview(account.source, id, url)
                         AerixOwnedCape(
                             id = id,
                             name = alias,

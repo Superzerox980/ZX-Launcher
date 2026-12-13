@@ -1711,7 +1711,8 @@ private fun AccountSkinWardrobeView(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .fillMaxHeight()
-                                .padding(bottom = 14.dp)
+                                .padding(bottom = 14.dp),
+                            showOfficialCape = account.authType == AuthType.MICROSOFT
                         )
 
                         // Left/Right rotation hint pills
@@ -2170,13 +2171,13 @@ private fun OwnedCapePickerDialog(
                                     Image(
                                         bitmap = cape.preview,
                                         contentDescription = cape.name,
-                                        modifier = Modifier.size(width = 46.dp, height = 58.dp),
+                                        modifier = Modifier.size(width = 76.dp, height = 48.dp),
                                         contentScale = ContentScale.Fit,
                                         filterQuality = FilterQuality.None
                                     )
                                 } else {
                                     Box(
-                                        modifier = Modifier.size(width = 46.dp, height = 58.dp)
+                                        modifier = Modifier.size(width = 76.dp, height = 48.dp)
                                             .background(Color(0xFF111111), RoundedCornerShape(6.dp)),
                                         contentAlignment = Alignment.Center
                                     ) {
