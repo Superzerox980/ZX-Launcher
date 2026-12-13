@@ -336,7 +336,12 @@ public final class Tools {
     @RequiresApi(Build.VERSION_CODES.P)
     private static void setCutoutMode(Window window, boolean ignoreNotch) {
         WindowManager.LayoutParams layoutParams = window.getAttributes();
-        if (ignoreNotch) {
+        // Android 11+ uses our WindowInsets listener to paint the cutout safe area black
+        // and pad the content away from it when notch-ignore is disabled. The window must still
+        // extend to the short edges so that the inset background can actually cover the cutout.
+        // Older Android versions keep the platform's NEVER behaviour because they use the legacy
+        // fullscreen path above and do not install the custom inset background.
+        if (ignoreNotch || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         } else {
             layoutParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
