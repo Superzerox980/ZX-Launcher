@@ -42,6 +42,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.DisplayCutoutCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -386,9 +387,42 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         bindService(gameServiceIntent, this, 0);
     }
 
+    /**
+     * Applies the display-cutout safe area to the game root, rather than to the outer decor content.
+     * The renderer surface, touch controls, floating menu and client overlays are all descendants
+     * of this DrawerLayout, so padding this one parent keeps every game layer out of the notch.
+     * The root itself stays full-size and black, making the reserved cutout area visibly black.
+     */
+    private void applyGameCutoutSafeArea() {
+        if (drawerLayout == null) return;
+        drawerLayout.setClipToPadding(true);
+        drawerLayout.setBackgroundColor(Color.BLACK);
+        ViewCompat.setOnApplyWindowInsetsListener(drawerLayout, (view, insets) -> {
+            int left = 0;
+            int top = 0;
+            int right = 0;
+            int bottom = 0;
+
+            if (!LauncherPreferences.PREF_IGNORE_NOTCH && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                DisplayCutoutCompat cutout = insets.getDisplayCutout();
+                if (cutout != null) {
+                    left = cutout.getSafeInsetLeft();
+                    top = cutout.getSafeInsetTop();
+                    right = cutout.getSafeInsetRight();
+                    bottom = cutout.getSafeInsetBottom();
+                }
+            }
+
+            view.setPadding(left, top, right, bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(drawerLayout);
+    }
+
     protected void initLayout(int resId) {
         setContentView(resId);
         bindValues();
+        applyGameCutoutSafeArea();
         mControlLayout.setMenuListener(this);
         // A recording that ghosts the controls has to give them back on the player's own request.
         mControlLayout.setOnPlayerControlsToggle(() -> {
