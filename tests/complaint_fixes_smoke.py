@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 JAVA = ROOT / 'app_pojavlauncher/src/main/java/net/kdt/pojavlaunch'
-MOD = ROOT / 'aerix_client_mod/src/main/java/aerix/client/mod'
+MOD = ROOT / 'fn_client_mod/src/main/java/aerix/client/mod'
 RES = ROOT / 'app_pojavlauncher/src/main/res'
 
 
@@ -85,7 +85,7 @@ assert 'assets.open("$ASSET_DIR/$ASSET_JAR")' in bridge
 assert 'INSTALLED_NAME = "aerix_client.jar"' in bridge
 assert 'aerix_status.properties' in bridge, 'the game side has to be able to report back'
 gradle = read(ROOT / 'app_pojavlauncher/build.gradle')
-assert 'registrar.projectJarDependency project(":aerix_client_mod"), "components/aerix_client_mod"' in gradle, \
+assert 'registrar.projectJarDependency project(":fn_client_mod"), "components/aerix_client_mod"' in gradle, \
     'the mod jar must be packaged as an asset, exactly like the forge_installer component'
 
 # 6. Live options: the launcher writes requests, the game applies them and restores the player's own.
