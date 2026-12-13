@@ -54,5 +54,28 @@ class BrandingIdentitySmoke(unittest.TestCase):
         self.assertIn('"FN Client $version"', client)
         self.assertIn('"Aerix Client $mcVersion"', client)  # legacy-name migration remains available
 
+    def test_quick_tools_removes_aerix_account_branding(self):
+        quick = (APP / "src/main/java/net/kdt/pojavlaunch/aerix/ui/screens/QuickToolsScreen.kt").read_text()
+        self.assertNotIn('ToolRow("Aerix account"', quick)
+        self.assertNotIn("LauncherSection.AERIX_ACCOUNT", quick)
+        self.assertIn("your FN profile", quick)
+        self.assertNotIn("your Aerix profile", quick)
+
+    def test_about_hides_project_link_but_keeps_third_party_attribution(self):
+        about = (APP / "src/main/java/net/kdt/pojavlaunch/aerix/ui/screens/AboutScreen.kt").read_text()
+        self.assertNotIn("TARGET_SOURCE_URL", about)
+        self.assertNotIn("R.string.aerix_about_source", about)
+        self.assertIn("R.string.aerix_about_ui_source", about)
+        self.assertIn("R.string.aerix_about_license", about)
+
+    def test_game_window_respects_ignore_notch_preference(self):
+        game = (APP / "src/main/java/net/kdt/pojavlaunch/game/GameActivity.java").read_text()
+        base = (APP / "src/main/java/net/kdt/pojavlaunch/BaseActivity.java").read_text()
+        tools = (APP / "src/main/java/net/kdt/pojavlaunch/Tools.java").read_text()
+        self.assertIn("return super.shouldIgnoreNotch();", game)
+        self.assertIn("return PREF_IGNORE_NOTCH;", base)
+        self.assertIn("LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER", tools)
+        self.assertIn("if(!ignoreNotch) insetMask |= WindowInsets.Type.displayCutout();", tools)
+
 if __name__ == "__main__":
     unittest.main()

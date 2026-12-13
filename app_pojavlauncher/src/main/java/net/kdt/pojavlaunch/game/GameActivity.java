@@ -985,14 +985,10 @@ public class GameActivity extends BaseActivity implements ControlButtonMenuListe
         Logger.appendToLog("Aerix cursor: " + net.kdt.pojavlaunch.aerix.client.AerixCursorSkin.INSTANCE.report(this) + "\n");
     }
 
-    /**
-     * The game window is always edge-to-edge. Reserving the cutout produced a black strip next to the
-     * rotated game - the launcher's own window already ignores it for exactly this reason - so the
-     * player no longer has to find the setting to make it go away.
-     */
+    /** Follow the user's Ignore notch preference instead of forcing the cutout to be ignored. */
     @Override
     protected boolean shouldIgnoreNotch() {
-        return true;
+        return super.shouldIgnoreNotch();
     }
 
     public void openAerixQuickSettings() { openQuickSettings(); }

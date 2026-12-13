@@ -57,7 +57,6 @@ import net.kdt.pojavlaunch.aerix.components.SectionLabel
 import net.kdt.pojavlaunch.aerix.theme.AerixSpacing
 import net.kdt.pojavlaunch.aerix.theme.AerixSurface
 
-private const val TARGET_SOURCE_URL = "https://github.com/rtxfahim/FN-Launcher"
 private const val UI_SOURCE_URL = "https://github.com/ZalithLauncher/ZalithLauncher2"
 private const val LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
 
@@ -101,7 +100,6 @@ fun AboutScreen(activity: FragmentActivity) {
                 ) {
                     AerixGhostButton(stringResource(R.string.aerix_about_website), R.drawable.aerix_ic_public, { PojavNavigator.openWebsite(activity) })
                     AerixGhostButton("Discord", R.drawable.aerix_ic_link, { PojavNavigator.openUrl(activity, "https://dc.gg/Fahimnodes") })
-                    AerixGhostButton(stringResource(R.string.aerix_about_source), R.drawable.aerix_ic_terminal_outlined, { PojavNavigator.openUrl(activity, TARGET_SOURCE_URL) })
                     AerixGhostButton(stringResource(R.string.aerix_about_ui_source), R.drawable.aerix_ic_style_outlined, { PojavNavigator.openUrl(activity, UI_SOURCE_URL) })
                     AerixGhostButton("GPL-3.0", R.drawable.aerix_ic_copyright_outlined, { PojavNavigator.openUrl(activity, LICENSE_URL) })
                 }
