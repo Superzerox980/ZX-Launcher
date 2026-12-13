@@ -266,7 +266,7 @@ check("the pack install goes through the launcher's own path",
       "PojavAssetBridge.install(context, project, offer.file)" in pack_dialog)
 check("the answer always says which version it did", "Minecraft ${offer.minecraft}" in pack_dialog)
 # The filter is pure Java, so CI runs it with javac rather than trusting this grep.
-workflow = read(os.path.join(ROOT, ".github", "workflows"), "aerix-debug.yml")
+workflow = read(os.path.join(ROOT, ".github", "workflows"), "fn-launcher-nightly.yml")
 check("the filter's own test runs in CI", "PackVersionFilterSmokeTest" in workflow)
 filter_java = read(os.path.join(JAVA, "aerix", "client"), "PackVersionFilter.java")
 check("a file with no download is never offered", 'url == null || url.trim().isEmpty()' in filter_java)

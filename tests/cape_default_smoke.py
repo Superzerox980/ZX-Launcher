@@ -100,7 +100,7 @@ check('capeSpec?.let { capeSpec ->' in stage, "the cape geometry must be skipped
 
 # 6. The in-game mod must stop drawing a cape whose frames the launcher removed - otherwise taking
 #    a cape off only takes effect on the next launch.
-bridge = (ROOT / "aerix_client_mod/src/main/java/aerix/client/mod/ModernCapeBridge.java").read_text()
+bridge = (ROOT / "fn_client_mod/src/main/java/aerix/client/mod/ModernCapeBridge.java").read_text()
 check('if (frameStamp != Long.MIN_VALUE) {' in bridge,
       "the bridge must drop the frames it holds in memory when the folder goes away")
 check('frameImages.clear()' in bridge, "the held frames must actually be released")
@@ -140,7 +140,7 @@ check(cape_fn.index('skinViewer.cape.visible = false') < cape_fn.index('skinView
       "the clear must happen before the fetch, so a failed fetch cannot fall back to the old cape")
 
 # 9. Both fixes must stay wired into CI.
-for workflow in ("aerix-debug.yml", "release.yml"):
+for workflow in ("fn-launcher-nightly.yml", "release.yml"):
     text = (ROOT / ".github/workflows" / workflow).read_text()
     check("cape_default_smoke.py" in text, f"{workflow} must run the cape default check")
 
