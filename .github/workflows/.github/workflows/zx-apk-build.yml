@@ -1,0 +1,45 @@
+
+name: ZX LAUNCHER APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/zx-apk-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ZX LAUNCHER
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app_pojavlauncher:assembleFullDebug --stacktrace
+
+      - name: Upload ZX LAUNCHER APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZX-LAUNCHER-debug-apk
+          path: app_pojavlauncher/build/outputs/apk/full/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
