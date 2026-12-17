@@ -1,6 +1,6 @@
 ZX LAUNCHER
 
-<p align="center">   <img src="App-logo-3.jpg" alt="ZX LAUNCHER logo" width="180" /> </p>
+
 
 <p align="center">   <strong>ZX LAUNCHER — Minecraft: Java Edition on Android</strong><br />   A branded Android launcher maintained by the ZX studio. </p>
 
